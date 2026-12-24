@@ -1,0 +1,1238 @@
+:root {
+  --pink-bg: #ffe4ec;
+  --pink-bg-2: #ffd1df;
+  --pink: #ff8fb1;
+  --pink-deep: #e75a8a;
+  --rose: #c2185b;
+  --white: #fffafc;
+  --text: #6b2d47;
+
+  /* Colores del Wordle */
+  --correct: #6fcf97;
+  --present: #f2c94c;
+  --absent: #b8a4b0;
+  --tile-border: #f5a3be;
+  --key-bg: #ffc2d4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Quicksand', sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at 30% 20%, #fff0f5 0%, var(--pink-bg) 45%, var(--pink-bg-2) 100%);
+  transition: background 1.2s ease;
+  user-select: none;
+}
+
+body.is-dark { background: #000; }
+
+.hidden { display: none !important; }
+
+/* ---------- Pantallas ---------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+  z-index: 2;
+}
+.screen.active { opacity: 1; pointer-events: auto; transform: scale(1); }
+.screen.dark { background: #000; color: #fff; }
+
+/* ---------- Corazones de fondo ---------- */
+#hearts-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 1s;
+}
+/* Los pibbles solo aparecen durante la palabra del día */
+body.show-pibbles #hearts-bg { opacity: 1; }
+.float-heart {
+  position: absolute;
+  bottom: -140px;
+  height: auto;
+  filter: drop-shadow(0 6px 8px rgba(194, 24, 91, 0.25));
+  animation: floatUp linear infinite;
+  opacity: 0.85;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.85; }
+  50%  { transform: translateY(-55vh) translateX(25px) rotate(15deg); }
+  100% { transform: translateY(-115vh) translateX(-15px) rotate(-10deg); opacity: 0; }
+}
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+  border: none;
+  border-radius: 999px;
+  padding: 14px 34px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(231, 90, 138, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: btnIn 0.6s cubic-bezier(.34,1.56,.64,1) both, pulse 2s 0.6s ease-in-out infinite;
+}
+.btn:hover { transform: translateY(-3px) scale(1.04); }
+.btn:active { transform: scale(0.95); }
+.btn-glow { box-shadow: 0 0 25px rgba(255, 143, 177, 0.8); }
+@keyframes btnIn { from { opacity: 0; transform: translateY(20px) scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 0%,100% { box-shadow: 0 8px 20px rgba(231,90,138,.4); } 50% { box-shadow: 0 8px 34px rgba(231,90,138,.75); } }
+
+/* ---------- Pantalla del regalo ---------- */
+.pet {
+  position: relative;
+  width: min(260px, 70vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  --tilt: 0deg;
+  --s: 1;
+  transform: scale(var(--s)) rotate(var(--tilt));
+  transition: transform 0.25s ease;
+  animation: petBreathe 2.6s ease-in-out infinite;
+}
+.pet img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 6px solid #fff;
+  box-shadow: 0 0 0 6px var(--pink), 0 18px 35px rgba(194, 24, 91, 0.3);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+/* Respira tranquilo mientras espera cariño */
+@keyframes petBreathe {
+  0%, 100% { scale: 1 1; }
+  50% { scale: 1.03 0.98; }
+}
+/* Se apapacha cuando la acarician */
+.pet.purr { animation: petPurr 0.45s ease; }
+@keyframes petPurr {
+  0% { scale: 1 1; }
+  30% { scale: 1.08 0.92; }
+  60% { scale: 0.96 1.05; }
+  100% { scale: 1 1; }
+}
+.pet.happy { animation: petHappy 1s cubic-bezier(.34,1.56,.64,1) forwards; }
+@keyframes petHappy {
+  0% { scale: 1 1; }
+  25% { scale: 1.15 0.85; translate: 0 10px; }
+  50% { scale: 0.9 1.15; translate: 0 -40px; }
+  75% { scale: 1.05 0.95; translate: 0 0; }
+  100% { scale: 0; opacity: 0; translate: 0 0; }
+}
+
+.tap-progress {
+  margin-top: 40px;
+  width: 220px;
+  height: 14px;
+  background: rgba(255,255,255,0.7);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+  transition: opacity 0.4s;
+}
+.tap-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--pink), var(--pink-deep));
+  transition: width 0.25s cubic-bezier(.34,1.56,.64,1);
+}
+
+.tap-heart {
+  position: fixed;
+  pointer-events: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  z-index: 40;
+  animation: tapHeart 0.9s ease-out forwards;
+}
+@keyframes tapHeart {
+  0% { transform: translate(-50%,-50%) scale(0.3); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(var(--rot)); opacity: 0; }
+}
+
+.anniv {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  z-index: 3;
+}
+.anniv-title {
+  font-family: 'Pacifico', cursive;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 10vw, 4.8rem);
+  line-height: 1.2;
+  color: var(--pink-deep);
+  text-shadow: 3px 3px 0 #fff, 6px 6px 0 rgba(231,90,138,0.25);
+}
+.anniv-title span {
+  display: inline-block;
+  animation: wordPop 0.8s cubic-bezier(.34,1.56,.64,1) both, wordFloat 3s ease-in-out infinite;
+}
+.anniv-title span:nth-child(1) { animation-delay: 0.1s, 0.9s; }
+.anniv-title span:nth-child(2) { animation-delay: 0.4s, 1.2s; }
+.anniv-title span:nth-child(3) { animation-delay: 0.7s, 1.5s; }
+@keyframes wordPop { from { opacity: 0; transform: scale(0) rotate(-20deg); } to { opacity: 1; transform: none; } }
+@keyframes wordFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.anniv-sub {
+  font-size: 1.4rem;
+  font-weight: 700;
+  animation: btnIn 0.8s 1.1s both;
+}
+.anniv .btn { animation-delay: 1.8s, 2.4s; }
+
+/* ---------- Intro negra ---------- */
+.typed {
+  font-family: 'Quicksand', sans-serif;
+  font-size: clamp(1.4rem, 5vw, 2.2rem);
+  font-weight: 600;
+  text-align: center;
+  max-width: 700px;
+  line-height: 1.6;
+  min-height: 3.2em;
+  margin-bottom: 40px;
+}
+.typed .cursor {
+  display: inline-block;
+  width: 3px;
+  height: 1.1em;
+  background: var(--pink);
+  margin-left: 4px;
+  vertical-align: middle;
+  animation: blink 0.8s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.typed .glow-word { color: var(--pink); text-shadow: 0 0 12px var(--pink); }
+
+/* ---------- Wordle ---------- */
+#screen-wordle { justify-content: space-between; padding-top: 18px; padding-bottom: 12px; }
+
+.w-header { text-align: center; }
+.w-title {
+  font-family: 'Pacifico', cursive;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 6vw, 2.3rem);
+  color: var(--pink-deep);
+  text-shadow: 2px 2px 0 #fff;
+}
+.w-level { font-weight: 700; margin-top: 2px; }
+.w-level.bump { animation: bump 0.5s ease; }
+@keyframes bump { 50% { transform: scale(1.25); color: var(--pink-deep); } }
+.w-progress { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+.w-progress span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8);
+  border: 2px solid var(--tile-border);
+  transition: background 0.4s, border-color 0.4s;
+}
+.w-progress span.won { background: var(--pink-deep); border-color: var(--pink-deep); animation: heartWin 0.8s cubic-bezier(.34,1.56,.64,1); }
+.w-progress span.current { border-color: var(--pink-deep); animation: heartBeat 1.2s ease-in-out infinite; }
+@keyframes heartWin { 0% { transform: scale(0); } 60% { transform: scale(1.6) rotate(15deg); } 100% { transform: scale(1); } }
+@keyframes heartBeat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } }
+
+.board {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 6px;
+  --len: 5;
+  /* Se ajusta al ancho y también al alto disponible para que el teclado no se corte */
+  width: min(calc(var(--len) * 66px), 92vw, calc((100vh - 340px) * var(--len) / 6));
+  width: min(calc(var(--len) * 66px), 92vw, calc((100dvh - 340px) * var(--len) / 6));
+  margin: 10px 0;
+  transition: opacity 0.4s, transform 0.4s;
+}
+.board.leaving { opacity: 0; transform: translateX(-60px) rotate(-3deg); }
+.board.entering { animation: boardIn 0.55s cubic-bezier(.34,1.56,.64,1); }
+@keyframes boardIn { from { opacity: 0; transform: translateX(60px) rotate(3deg); } to { opacity: 1; transform: none; } }
+
+.row { display: grid; grid-template-columns: repeat(var(--len), 1fr); gap: 6px; }
+.row.shake { animation: rowShake 0.5s; }
+.row.row-out { animation: rowOut 0.35s ease forwards; }
+.row.row-in { animation: rowIn 0.4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes rowOut { to { opacity: 0; transform: translateY(-20px) scale(0.9); } }
+@keyframes rowIn { from { opacity: 0; transform: translateY(20px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes rowShake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+}
+
+.tile {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1.5rem, 7vw, 2rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  background: rgba(255,255,255,0.75);
+  border: 2px solid var(--tile-border);
+  border-radius: 10px;
+  color: var(--text);
+  box-shadow: 0 3px 0 rgba(231,90,138,0.15);
+}
+.tile.filled { border-color: var(--pink-deep); animation: tilePop 0.12s ease; }
+@keyframes tilePop { 50% { transform: scale(1.12); } }
+.tile.flip { animation: tileFlip 0.5s ease forwards; }
+@keyframes tileFlip {
+  0% { transform: rotateX(0); }
+  50% { transform: rotateX(90deg); }
+  100% { transform: rotateX(0); }
+}
+.tile.correct, .tile.present, .tile.absent { color: #fff; border-color: transparent; }
+.tile.correct { background: var(--correct); }
+.tile.present { background: var(--present); }
+.tile.absent  { background: var(--absent); }
+.tile.win { animation: tileWin 0.6s ease; }
+@keyframes tileWin {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-22px) scale(1.08); }
+  50% { transform: translateY(4px); }
+  70% { transform: translateY(-6px); }
+}
+
+.keyboard {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.k-row { display: flex; gap: 5px; justify-content: center; }
+.key {
+  flex: 1;
+  max-width: 46px;
+  height: 54px;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--key-bg);
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 0 rgba(194,24,91,0.25);
+  transition: background 0.3s, transform 0.1s, color 0.3s;
+}
+.key.wide { max-width: 72px; flex: 1.5; font-size: 0.8rem; }
+.key:active, .key.pressed { transform: translateY(3px) scale(0.94); box-shadow: 0 0 0 rgba(0,0,0,0); }
+.key.correct { background: var(--correct); color: #fff; }
+.key.present { background: var(--present); color: #fff; }
+.key.absent  { background: var(--absent); color: #fff; opacity: 0.75; }
+
+.toast {
+  position: fixed;
+  top: 90px;
+  left: 50%;
+  transform: translate(-50%, -20px) scale(0.8);
+  background: var(--white);
+  color: var(--pink-deep);
+  font-weight: 700;
+  padding: 12px 22px;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(194,24,91,0.25);
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  max-width: 90vw;
+  z-index: 60;
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(.34,1.56,.64,1);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+/* ---------- Pantalla final del nivel ---------- */
+#screen-done { text-align: center; gap: 18px; }
+.done-heart {
+  width: 110px;
+  height: 110px;
+  background: url('img/navidad/n5.png') center / contain no-repeat;
+  animation: heartBeat 1.3s ease-in-out infinite;
+}
+.done-title {
+  font-family: 'Pacifico', cursive;
+  font-weight: 400;
+  font-size: clamp(1.8rem, 7vw, 3rem);
+  color: var(--pink-deep);
+  text-shadow: 2px 2px 0 #fff;
+}
+.done-sub { font-size: 1.15rem; font-weight: 600; max-width: 420px; }
+
+@media (max-height: 680px) {
+  .key { height: 46px; }
+}
+
+/* ---------- Portada: El Pibble Juego ---------- */
+#screen-title { gap: 40px; }
+.title-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  animation: titleIn 0.9s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes titleIn { from { opacity: 0; transform: scale(0.6) rotate(-6deg); } to { opacity: 1; transform: none; } }
+.game-title {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Pacifico', cursive;
+  font-weight: 400;
+  line-height: 1;
+}
+.gt-small, .gt-mid {
+  color: var(--text);
+  -webkit-text-stroke: 8px #fff;
+  paint-order: stroke fill;
+}
+.gt-small { font-size: clamp(1.8rem, 7vw, 2.8rem); rotate: -10deg; margin: 0 4.2em -0.25em 0; }
+.gt-mid   { font-size: clamp(2.6rem, 11vw, 4.6rem); rotate: -5deg; margin: -0.1em 0 0 2.4em; }
+.gt-big { display: flex; font-size: clamp(4.4rem, 21vw, 9.5rem); }
+/* Letras tipo sticker: rosa con borde blanco grueso, saltando en ola */
+.gt-big span {
+  display: inline-block;
+  color: var(--pink-deep);
+  -webkit-text-stroke: 14px #fff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 6px 0 rgba(194, 24, 91, 0.25));
+  animation: letterHop 3s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.12s + 1s);
+}
+.gt-big span:nth-child(odd) { color: var(--pink); }
+@keyframes letterHop {
+  0%, 55%, 100% { translate: 0 0; rotate: 0deg; }
+  65% { translate: 0 -16px; rotate: -5deg; }
+  75% { translate: 0 0; rotate: 2deg; }
+}
+.title-mascot {
+  position: absolute;
+  bottom: -10px;
+  width: clamp(80px, 20vw, 150px);
+  filter: drop-shadow(0 8px 10px rgba(194, 24, 91, 0.25));
+  animation: mascotPeek 2.4s ease-in-out infinite;
+}
+.title-mascot.left  { left: -14%;  rotate: -12deg; }
+.title-mascot.right { right: -14%; rotate: 12deg; top: -10px; bottom: auto; animation-delay: -1.2s; }
+@keyframes mascotPeek { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.btn-play { font-size: 1.3rem; padding: 16px 46px; }
+
+/* ---------- Selección de niveles ---------- */
+#screen-levels { justify-content: flex-start; padding-top: 36px; gap: 18px; overflow-y: auto; }
+.lv-header { text-align: center; }
+.lv-title {
+  font-family: 'Pacifico', cursive;
+  font-weight: 400;
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  color: var(--pink-deep);
+  -webkit-text-stroke: 6px #fff;
+  paint-order: stroke fill;
+}
+.lv-count { font-weight: 600; margin-top: 2px; }
+
+.level-map {
+  position: relative;
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 70px;
+  padding: 24px 0 40px;
+}
+.level-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.level-path path { fill: none; stroke-width: 10; stroke-linecap: round; stroke-dasharray: 1 20; }
+.level-path .trail { stroke: #fff; }
+.level-path .trail-done { stroke: var(--pink); }
+
+.lv-node {
+  position: relative;
+  z-index: 1;
+  width: 55%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  color: var(--text);
+  cursor: pointer;
+}
+.lv-node.left  { align-self: flex-start; }
+.lv-node.right { align-self: flex-end; }
+.lv-node:focus { outline: none; }
+
+.lv-sticker {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #ffb3cb, var(--pink-deep));
+  border: 6px solid #fff;
+  box-shadow: 0 6px 0 #d14a7a, 0 14px 24px rgba(194, 24, 91, 0.3);
+  transition: transform 0.2s;
+}
+.lv-node:hover .lv-sticker { transform: scale(1.06) rotate(-3deg); }
+.lv-node:active .lv-sticker { transform: scale(0.94); }
+.lv-node:focus-visible .lv-sticker { outline: 3px dashed var(--pink-deep); outline-offset: 6px; }
+.lv-num {
+  font-family: 'Pacifico', cursive;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
+}
+.lv-text { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.lv-name { font-weight: 700; font-size: 1.05rem; max-width: 16ch; }
+.lv-hint { font-size: 0.9rem; font-weight: 600; color: var(--pink-deep); }
+
+/* Nivel que toca jugar: late con un halo */
+.lv-node.current .lv-sticker { animation: stickerGlow 1.8s ease-in-out infinite; }
+@keyframes stickerGlow {
+  0%, 100% { box-shadow: 0 6px 0 #d14a7a, 0 0 0 0 rgba(255, 143, 177, 0.7); }
+  50% { box-shadow: 0 6px 0 #d14a7a, 0 0 0 16px rgba(255, 143, 177, 0); }
+}
+
+/* Completado */
+.lv-node.done .lv-sticker { background: radial-gradient(circle at 35% 30%, #ffd1df, var(--pink)); }
+.lv-check {
+  position: absolute;
+  right: -8px;
+  bottom: -4px;
+  width: 38px;
+  height: 38px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--correct);
+  border: 4px solid #fff;
+}
+.lv-check path { fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Bloqueado */
+.lv-node.locked { cursor: not-allowed; }
+.lv-node.locked .lv-sticker {
+  background: radial-gradient(circle at 35% 30%, #f3e9ef, #c9b5c1);
+  box-shadow: 0 6px 0 #a8919f, 0 10px 18px rgba(0, 0, 0, 0.08);
+}
+.lv-node.locked .lv-num { opacity: 0; }
+.lv-node.locked .lv-name,
+.lv-node.locked .lv-hint { color: #a08a97; }
+.lv-node.locked:hover .lv-sticker { transform: none; }
+.lv-lock { position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; }
+.lv-lock rect { fill: #fff; }
+.lv-lock .shackle {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  transform-origin: 16.5px 11px;
+  transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+}
+.lv-node.nope .lv-sticker { animation: rowShake 0.5s; }
+
+/* Desbloqueo: el candado se abre y sale volando */
+.lv-node.unlocking .lv-sticker { animation: rowShake 0.4s; }
+.lv-node.unlocking .shackle { transform: translateY(-3px) rotate(28deg); }
+.lv-node.unlocking .lv-lock { animation: lockAway 0.45s 0.35s ease-in forwards; }
+@keyframes lockAway { to { transform: translateY(-34px) scale(0.4); opacity: 0; } }
+.lv-node.just-unlocked .lv-sticker {
+  animation: stickerPop 0.6s cubic-bezier(.34,1.56,.64,1), stickerGlow 1.8s 0.6s ease-in-out infinite;
+}
+.lv-node.just-unlocked .lv-num { animation: stickerPop 0.6s cubic-bezier(.34,1.56,.64,1); }
+@keyframes stickerPop { from { transform: scale(0.5); } to { transform: scale(1); } }
+
+/* Pibble que acompaña al nivel actual */
+.level-buddy {
+  position: absolute;
+  z-index: 2;
+  width: 66px;
+  translate: -50% -50%;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px rgba(194, 24, 91, 0.25));
+  transition: left 0.8s cubic-bezier(.34,1.56,.64,1), top 0.8s cubic-bezier(.34,1.56,.64,1), opacity 0.4s;
+  animation: buddyBob 1.6s ease-in-out infinite;
+}
+.level-buddy.flip { transform: scaleX(-1); }
+.level-buddy.away { opacity: 0; }
+@keyframes buddyBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -8px; } }
+
+/* ---------- Botón volver en el Wordle ---------- */
+#screen-wordle { position: fixed; }
+.btn-back {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 14px 7px 8px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--pink-deep);
+  font: 700 0.95rem 'Quicksand', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(194, 24, 91, 0.18);
+  transition: transform 0.15s;
+}
+.btn-back:hover { transform: translateX(-2px); }
+.btn-back:focus-visible { outline: 3px dashed var(--pink-deep); outline-offset: 3px; }
+.btn-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 560px) {
+  /* En celular el botón va arriba del título para no taparlo */
+  #screen-wordle { padding-top: 54px; }
+  .board {
+    width: min(calc(var(--len) * 66px), 92vw, calc((100vh - 380px) * var(--len) / 6));
+    width: min(calc(var(--len) * 66px), 92vw, calc((100dvh - 380px) * var(--len) / 6));
+  }
+  .lv-sticker { width: 88px; height: 88px; }
+  .lv-num { font-size: 2.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ajustes del mapa: espacio para el pibble sentado y aviso abajo */
+.level-map { padding-top: 64px; }
+.level-buddy { width: 58px; z-index: 0; }
+#lv-toast { top: auto; bottom: 40px; }
+.level-map { gap: 48px; padding-bottom: 72px; }
+#lv-toast { bottom: 16px; }
+.level-map { padding-bottom: 32px; }
+
+/* ---------- Botón de modo de prueba ---------- */
+.btn-skip {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 70;
+  padding: 7px 14px;
+  border: 2px dashed var(--pink-deep);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--pink-deep);
+  font: 700 0.9rem 'Quicksand', sans-serif;
+  cursor: pointer;
+}
+.btn-skip:hover { background: #fff; }
+.btn-skip:focus-visible { outline: 3px solid var(--pink-deep); outline-offset: 3px; }
+
+/* ---------- Perfil ---------- */
+#screen-profile { gap: 14px; overflow-y: auto; justify-content: flex-start; padding-top: 28px; }
+.pf-avatar {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, #ffd1df, var(--pink));
+  border: 4px solid #fff;
+  box-shadow: 0 4px 0 rgba(194, 24, 91, 0.2);
+}
+.pf-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Si falta la foto se muestra su número */
+.pf-avatar.missing::after {
+  content: attr(data-n);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: 'Pacifico', cursive;
+  font-size: 1.6rem;
+  color: #fff;
+}
+.pf-avatar.big { width: 132px; height: 132px; border-width: 6px; box-shadow: 0 6px 0 #d14a7a, 0 14px 24px rgba(194, 24, 91, 0.3); }
+.pf-avatar.big.empty {
+  background: rgba(255, 255, 255, 0.6);
+  border: 4px dashed var(--pink);
+  box-shadow: none;
+}
+.pf-avatar.big.pop { animation: stickerPop 0.5s cubic-bezier(.34,1.56,.64,1); }
+.pf-avatar.small { width: 38px; height: 38px; border-width: 3px; box-shadow: none; }
+.pf-avatar.small.missing::after { font-size: 0.9rem; }
+
+.pf-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pf-preview-name {
+  font-family: 'Pacifico', cursive;
+  font-size: 1.7rem;
+  color: var(--pink-deep);
+  -webkit-text-stroke: 5px #fff;
+  paint-order: stroke fill;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-preview-name.placeholder { color: #c9a3b5; }
+.pf-label { font-weight: 700; margin-top: 6px; }
+.pf-input {
+  width: min(300px, 86vw);
+  padding: 12px 18px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  font: 700 1.1rem 'Quicksand', sans-serif;
+  color: var(--text);
+  text-align: center;
+  box-shadow: 0 3px 0 rgba(194, 24, 91, 0.18);
+  outline: none;
+  user-select: text;
+}
+.pf-input:focus { border-color: var(--pink); }
+.pf-input::placeholder { color: #c9a3b5; }
+.pf-photos { display: grid; grid-template-columns: repeat(3, auto); gap: 14px; }
+.pf-option {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.pf-option:hover { transform: scale(1.06) rotate(-3deg); }
+.pf-option:focus-visible { outline: 3px dashed var(--pink-deep); outline-offset: 4px; }
+.pf-option .pf-avatar { width: 80px; height: 80px; transition: box-shadow 0.2s; }
+.pf-option.selected .pf-avatar { box-shadow: 0 0 0 4px var(--pink-deep); }
+.pf-option.selected { transform: scale(1.08); }
+.pf-check { display: none; right: -6px; bottom: -2px; width: 30px; height: 30px; padding: 3px; border-width: 3px; }
+.pf-option.selected .pf-check { display: block; animation: stickerPop 0.4s cubic-bezier(.34,1.56,.64,1); }
+#btn-profile-done:disabled { opacity: 0.5; cursor: not-allowed; animation: none; transform: none; }
+
+/* Perfil arriba a la izquierda */
+.profile-chip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 14px 3px 3px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 3px 0 rgba(194, 24, 91, 0.18);
+  font: 700 1rem 'Quicksand', sans-serif;
+  color: var(--text);
+  cursor: pointer;
+  animation: btnIn 0.5s cubic-bezier(.34,1.56,.64,1) both;
+}
+.profile-chip:disabled { cursor: default; }
+.profile-chip:not(:disabled):hover { background: #fff; }
+.profile-chip:focus-visible { outline: 3px dashed var(--pink-deep); outline-offset: 3px; }
+.chip-name { max-width: 11ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* El botón Niveles pasa a la derecha para dejarle la izquierda al perfil */
+.btn-back { left: auto; right: 14px; }
+.btn-skip { top: 60px; }
+#screen-levels { padding-top: 64px; }
+.pf-body { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pf-form { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pf-form .btn { margin-top: 8px; }
+/* Pantallas anchas: vista previa a la izquierda, formulario a la derecha */
+@media (min-width: 720px) {
+  #screen-profile { justify-content: center; padding-top: 16px; }
+  .pf-body { flex-direction: row; gap: 56px; }
+  .pf-avatar.big { width: 190px; height: 190px; }
+  .pf-preview-name { font-size: 2.2rem; max-width: 260px; }
+}
+/* Celulares bajitos: vista previa más chica */
+@media (max-width: 719px) {
+  .pf-avatar.big { width: 104px; height: 104px; }
+  .pf-option .pf-avatar { width: 70px; height: 70px; }
+  .pf-label { margin-top: 2px; }
+}
+.btn-skip.intro { top: 14px; }
+
+/* ---------- Perfil con la foto completa (vertical 3:4) ---------- */
+.pf-avatar { border-radius: 16px; aspect-ratio: 3 / 4; height: auto; }
+.pf-avatar.big { width: 150px; height: auto; border-radius: 22px; }
+.pf-option { border-radius: 16px; }
+.pf-option .pf-avatar { width: 72px; height: auto; }
+/* La del chip de perfil queda circular (no 3:4) para entrar bien en el botón redondo */
+.pf-avatar.small { width: 34px; height: 34px; aspect-ratio: 1; border-radius: 50%; border-width: 2px; }
+@media (min-width: 720px) {
+  .pf-avatar.big { width: 210px; height: auto; }
+}
+@media (max-width: 719px) {
+  .pf-avatar.big { width: 112px; height: auto; }
+  .pf-option .pf-avatar { width: 64px; height: auto; }
+  .pf-photos { gap: 10px; }
+}
+
+/* Perfil arriba a la derecha; botones Niveles vuelven a la izquierda */
+.profile-chip { left: auto; right: 12px; padding: 3px 3px 3px 14px; flex-direction: row-reverse; }
+.btn-back { left: 14px; right: auto; }
+.btn-skip { left: 14px; right: auto; top: 60px; }
+.btn-skip.intro { top: 14px; }
+
+/* Mapa: los niveles alternan izquierda/derecha, así que se acercan en vertical para que quepan 3+ en laptop */
+#screen-levels { padding-top: 48px; }
+.level-map { gap: 0; padding-top: 52px; }
+.lv-node + .lv-node { margin-top: -34px; }
+@media (max-height: 720px) {
+  .lv-sticker { width: 88px; height: 88px; }
+  .lv-num { font-size: 2.2rem; }
+}
+/* Botones de prueba arriba al centro, sin tapar títulos */
+.btn-skip, .btn-skip.intro { top: 14px; left: 50%; right: auto; transform: translateX(-50%); }
+
+/* Mapa con 4+ niveles: alternan izquierda/derecha, así que pueden solaparse en vertical */
+.lv-node + .lv-node { margin-top: -70px; }
+
+/* Mapa de niveles: en celular vertical; en pantallas anchas, fila horizontal en zigzag */
+.lv-node + .lv-node { margin-top: -34px; }
+@media (min-width: 720px) {
+  .level-map {
+    flex-direction: row;
+    width: min(940px, 96vw);
+    height: 380px;
+    padding: 56px 0 0;
+    gap: 0;
+  }
+  .lv-node { width: auto; flex: 1 1 0; }
+  .lv-node + .lv-node { margin-top: 0; }
+  /* .left arriba y .right abajo forman el zigzag */
+  .lv-node.left { align-self: flex-start; }
+  .lv-node.right { align-self: flex-end; }
+}
+@keyframes letterFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Nivel 1, sistema de vidas: revivir al pibble ---------- */
+#screen-revive { text-align: center; gap: 26px; }
+.revive-title {
+  font-family: 'Pacifico', cursive;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 6vw, 2.3rem);
+  line-height: 1.35;
+  max-width: 560px;
+  color: #ffe066;
+  text-shadow: 0 0 18px rgba(255, 224, 102, 0.6);
+  animation: reviveTitleIn 0.5s cubic-bezier(.34,1.56,.64,1) both, reviveUrgent 0.9s 0.5s ease-in-out infinite;
+}
+@keyframes reviveTitleIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes reviveUrgent { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+
+.revive-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+
+.revive-timer {
+  width: min(260px, 72vw);
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.revive-timer-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8fb1, #ff3b3b);
+  transition: width 0.1s linear;
+}
+
+.revive-pet {
+  position: relative;
+  width: min(230px, 60vw);
+  cursor: grab;
+  touch-action: none;
+  --tilt: 0deg;
+  --s: 1;
+  transform: scale(var(--s)) rotate(var(--tilt));
+  transition: transform 0.2s ease;
+  animation: reviveShake 1.6s ease-in-out infinite;
+}
+.revive-pet img {
+  width: 100%;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 0 22px rgba(255, 214, 102, 0.85));
+}
+@keyframes reviveShake { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+/* Se apapacha cada vez que lo soban */
+.revive-pet.rub { animation: petPurr 0.32s ease; }
+.revive-pet.revived { animation: petHappy 1s cubic-bezier(.34,1.56,.64,1) forwards; }
+.revive-pet.exploding { animation: reviveExplode 0.45s ease forwards; }
+@keyframes reviveExplode {
+  0% { opacity: 1; }
+  40% { transform: scale(1.3) rotate(0deg); opacity: 1; }
+  100% { transform: scale(0.15) rotate(25deg); opacity: 0; }
+}
+
+.revive-progress { background: rgba(255, 255, 255, 0.25); }
+.revive-progress .tap-bar { background: linear-gradient(90deg, #ffe066, #f4c542); }
+
+.revive-end { display: flex; flex-direction: column; align-items: center; gap: 18px; animation: letterFade 0.4s ease both; }
+.revive-video-wrap {
+  width: min(480px, 92vw);
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.revive-video-wrap video { width: 100%; height: 100%; border: 0; background: #000; }
+.revive-end-msg { font-size: 1.2rem; font-weight: 700; color: #ffb4a2; max-width: 420px; }
+
+/* =====================================================================
+   TEMA NAVIDEÑO — rojo con blanco y verde; los juegos, celestes con nieve
+   (va al final para sobrescribir lo de arriba)
+   ===================================================================== */
+:root {
+  --pink: #ff4d5e;
+  --pink-deep: #c8102e;
+  --rose: #8b0a1a;
+  --white: #fffdf8;
+  --text: #ffffff;
+  --green: #1f9d55;
+  --green-light: #3ccf7a;
+  --green-deep: #0f6b37;
+  --gold: #ffd166;
+  --tile-border: #9cc8e8;
+  --key-bg: #ffffff;
+  --absent: #9fb3c4;
+}
+
+body {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.1) 2px, transparent 2.6px) 0 0 / 38px 38px,
+    radial-gradient(rgba(255, 255, 255, 0.07) 1.5px, transparent 2px) 19px 19px / 38px 38px,
+    radial-gradient(circle at 50% 0%, #e63946 0%, #c1121f 50%, #8d0b16 100%);
+  background-attachment: fixed;
+}
+body.is-dark { background: #000; }
+
+/* Pantallas de juego: cielo celeste con piso de nieve */
+body.winter {
+  --text: #17324d;
+  background: linear-gradient(180deg, #8fd3ff 0%, #bfe7ff 55%, #e9f7ff 100%);
+}
+#snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+#snow.on { opacity: 1; }
+#snow-floor {
+  position: fixed;
+  left: -10%;
+  right: -10%;
+  bottom: -2px;
+  height: 11vh;
+  min-height: 56px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50% 50% 0 0 / 36px 36px 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f8ff 40%, #dcecf9 100%);
+  box-shadow: 0 -6px 22px rgba(70, 130, 180, 0.22);
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s, transform 0.8s;
+}
+body.winter #snow-floor { opacity: 1; transform: none; }
+
+/* Botones verdes */
+.btn {
+  background: linear-gradient(135deg, var(--green-light), var(--green));
+  box-shadow: 0 6px 0 var(--green-deep), 0 10px 22px rgba(15, 107, 55, 0.35);
+  animation: btnIn 0.6s cubic-bezier(.34,1.56,.64,1) both, pulseGreen 2s 0.6s ease-in-out infinite;
+}
+@keyframes pulseGreen {
+  0%, 100% { box-shadow: 0 6px 0 var(--green-deep), 0 10px 22px rgba(15, 107, 55, 0.35); }
+  50% { box-shadow: 0 6px 0 var(--green-deep), 0 10px 34px rgba(255, 255, 255, 0.55); }
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; animation: none; }
+.tap-bar { background: linear-gradient(90deg, var(--green-light), var(--green)); }
+
+/* ---------- El regalo del inicio ---------- */
+.gift {
+  --tilt: 0deg;
+  --s: 1;
+  --glow: 0;
+  position: relative;
+  width: min(290px, 70vw);
+  aspect-ratio: 240 / 250;
+  cursor: grab;
+  touch-action: none;
+  transform: scale(var(--s)) rotate(var(--tilt));
+  transition: transform 0.25s ease;
+  animation: petBreathe 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 calc(var(--glow) * 28px) rgba(255, 214, 102, calc(var(--glow) * 0.95)));
+}
+.gift-svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; }
+.gift-shadow { fill: rgba(60, 0, 8, 0.28); }
+/* La tapa se va levantando mientras la soban */
+.gift-lid {
+  transform-box: view-box;
+  transform-origin: 120px 99px;
+  transform: translateY(calc(var(--glow) * -10px)) rotate(calc(var(--glow) * -4deg));
+  transition: transform 0.25s ease;
+}
+.gift.wiggle { animation: giftWiggle 0.4s ease; }
+@keyframes giftWiggle {
+  25% { scale: 1.05 0.95; rotate: -3deg; }
+  50% { scale: 0.97 1.04; rotate: 3deg; }
+  75% { rotate: -1.5deg; }
+}
+/* Se abre: la tapa sale volando y sale la luz; después el regalo se desvanece (.gone) */
+.gift.open { animation: giftPop 0.7s ease; }
+.gift.open .gift-lid {
+  transform: translate(80px, -240px) rotate(40deg);
+  opacity: 0;
+  transition: transform 0.9s cubic-bezier(.2,.9,.3,1.2), opacity 0.4s 0.55s;
+}
+@keyframes giftPop {
+  0% { scale: 1 1; }
+  30% { scale: 1.12 0.88; }
+  60% { scale: 0.95 1.06; }
+  100% { scale: 1 1; }
+}
+.gift.gone { opacity: 0; scale: 0.5; transition: opacity 0.4s ease, scale 0.4s ease; }
+.gift-light {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 80%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 220, 1) 0%, rgba(255, 214, 102, 0.7) 35%, rgba(255, 214, 102, 0) 70%);
+  opacity: 0;
+  transform: scale(0.3);
+  pointer-events: none;
+}
+.gift.open .gift-light { animation: giftLight 0.9s ease-out forwards; }
+@keyframes giftLight { to { opacity: 1; transform: scale(1.9); } }
+#screen-gift .tap-progress { background: rgba(255, 255, 255, 0.85); }
+
+/* ¡Feliz Navidad Amorr!! */
+.anniv-title {
+  color: #fff;
+  -webkit-text-stroke: 0;
+  text-shadow: 3px 3px 0 var(--green-deep), 6px 6px 0 rgba(0, 0, 0, 0.18);
+}
+.anniv-title span:nth-child(2) { color: var(--gold); }
+
+/* Intro negra: palabras que brillan en dorado */
+.typed { font-size: clamp(1.15rem, 4.2vw, 1.8rem); max-width: 760px; }
+.typed .cursor { background: var(--gold); }
+.typed .glow-word { color: var(--gold); text-shadow: 0 0 12px rgba(255, 209, 102, 0.8); }
+
+/* ---------- Portada: El Pibble Juego Navideño ---------- */
+.gt-small, .gt-mid { color: var(--green); }
+.gt-big span { color: var(--pink-deep); filter: drop-shadow(0 6px 0 rgba(60, 0, 8, 0.3)); }
+.gt-big span:nth-child(odd) { color: var(--green); }
+.gt-xmas {
+  font-size: clamp(2.4rem, 10vw, 4.2rem);
+  color: var(--gold);
+  -webkit-text-stroke: 9px var(--pink-deep);
+  paint-order: stroke fill;
+  rotate: -4deg;
+  margin-top: 0.05em;
+  filter: drop-shadow(0 5px 0 #fff);
+  animation: xmasSwing 3s ease-in-out infinite;
+}
+@keyframes xmasSwing { 0%, 100% { rotate: -4deg; } 50% { rotate: 2deg; translate: 0 -4px; } }
+.title-mascot { filter: drop-shadow(0 8px 10px rgba(60, 0, 8, 0.35)); }
+.title-mascot.left { left: -42%; bottom: 4%; }
+.title-mascot.right { right: -40%; top: 2%; }
+
+/* ---------- Mapa de niveles ---------- */
+.lv-title, .lv-count { color: #fff; }
+.lv-title { color: var(--green); }
+.lv-sticker {
+  background: radial-gradient(circle at 35% 30%, var(--green-light), var(--green-deep));
+  box-shadow: 0 6px 0 #0b5a2d, 0 14px 24px rgba(40, 0, 6, 0.35);
+}
+@keyframes stickerGlow {
+  0%, 100% { box-shadow: 0 6px 0 #0b5a2d, 0 0 0 0 rgba(255, 255, 255, 0.7); }
+  50% { box-shadow: 0 6px 0 #0b5a2d, 0 0 0 16px rgba(255, 255, 255, 0); }
+}
+.lv-node.done .lv-sticker {
+  background: radial-gradient(circle at 35% 30%, #ff8a8a, var(--pink-deep));
+  box-shadow: 0 6px 0 var(--rose), 0 14px 24px rgba(40, 0, 6, 0.35);
+}
+.lv-node.locked .lv-sticker {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #d9cfd2);
+  box-shadow: 0 6px 0 #b3a5aa, 0 10px 18px rgba(40, 0, 6, 0.25);
+}
+.lv-lock rect { fill: #b3a5aa; }
+.lv-lock .shackle { stroke: #b3a5aa; }
+.lv-hint { color: var(--gold); }
+.lv-node.locked .lv-name,
+.lv-node.locked .lv-hint { color: rgba(255, 255, 255, 0.7); }
+.level-path .trail-done { stroke: var(--gold); }
+.level-buddy { filter: drop-shadow(0 6px 6px rgba(40, 0, 6, 0.35)); }
+
+/* ---------- Pantalla de nivel completado y "pronto" ---------- */
+.done-title { color: #fff; text-shadow: 3px 3px 0 var(--green-deep); }
+body.winter .done-title { color: var(--pink-deep); text-shadow: 2px 2px 0 #fff; }
+
+/* ---------- Wordle navideño ---------- */
+.w-title { color: var(--pink-deep); -webkit-text-stroke: 6px #fff; paint-order: stroke fill; text-shadow: none; }
+.w-progress span { border-color: var(--tile-border); }
+.w-progress span.won { background: var(--green); border-color: var(--green); }
+.w-progress span.current { border-color: var(--pink-deep); }
+.tile { background: rgba(255, 255, 255, 0.85); box-shadow: 0 3px 0 rgba(60, 120, 170, 0.18); }
+.tile.filled { border-color: #4a90c2; }
+.key { box-shadow: 0 3px 0 rgba(60, 120, 170, 0.35); }
+.toast { box-shadow: 0 10px 30px rgba(23, 50, 77, 0.25); }
+/* Espacio entre palabras (PIBBLE YEAY) */
+.board { --gap-w: clamp(8px, 2.4vw, 18px); }
+.tile-gap { pointer-events: none; }
+/* Palabras largas: letras algo más chicas para que quepan en celular */
+.board.long .tile { font-size: clamp(1rem, 4.4vw, 1.7rem); border-radius: 8px; }
+.board.long .row { gap: 4px; }
+
+/* Introducción del Wordle (debajo del botón Niveles, para poder volver) */
+#screen-wordle .btn-back { z-index: 6; }
+.w-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(191, 231, 255, 0.55);
+  backdrop-filter: blur(3px);
+  animation: letterFade 0.4s ease both;
+}
+.w-intro-card {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 26px 24px 28px;
+  border-radius: 26px;
+  background: #fff;
+  border: 5px solid #fff;
+  outline: 4px dashed var(--pink-deep);
+  outline-offset: -14px;
+  box-shadow: 0 10px 0 #cfe7f7, 0 24px 50px rgba(23, 50, 77, 0.25);
+  text-align: center;
+  animation: btnIn 0.6s cubic-bezier(.34,1.56,.64,1) both;
+}
+.w-intro-pibbles { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-top: 6px; }
+.w-intro-pibbles img {
+  height: clamp(70px, 14vh, 110px);
+  width: auto;
+  pointer-events: none;
+  animation: letterHop 2.4s ease-in-out infinite;
+}
+.w-intro-pibbles img:nth-child(2) { animation-delay: 0.3s; height: clamp(80px, 16vh, 125px); }
+.w-intro-pibbles img:nth-child(3) { animation-delay: 0.6s; }
+.w-intro-text {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(1.3rem, 5vw, 1.7rem);
+  line-height: 1.4;
+  color: var(--pink-deep);
+}
+
+/* ---------- Final del nivel 1: sobarle la pancita al pibble ---------- */
+#screen-finale { text-align: center; gap: 22px; }
+.finale-title {
+  font-family: 'Pacifico', cursive;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 6vw, 2.6rem);
+  line-height: 1.3;
+  max-width: 640px;
+  color: var(--pink-deep);
+  -webkit-text-stroke: 7px #fff;
+  paint-order: stroke fill;
+  animation: titleIn 0.9s cubic-bezier(.34,1.56,.64,1) both;
+}
+.finale-pet {
+  --tilt: 0deg;
+  --s: 1;
+  position: relative;
+  width: min(250px, 62vw);
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  transform: scale(var(--s)) rotate(var(--tilt));
+  transition: transform 0.2s ease;
+  animation: petBreathe 2.6s ease-in-out infinite;
+}
+.finale-pet img {
+  width: 100%;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 10px 14px rgba(23, 50, 77, 0.3));
+}
+.finale-pet.rub { animation: petPurr 0.32s ease; }
+.finale-pet.happy { animation: petHappy 1.2s cubic-bezier(.34,1.56,.64,1) forwards; }
+.finale-pet:focus-visible { outline: 3px dashed var(--pink-deep); outline-offset: 8px; border-radius: 16px; }
+.finale-progress { margin-top: 6px; background: rgba(255, 255, 255, 0.9); }
+
+/* Perfil: el campo y el chip son blancos, así que su texto va oscuro */
+.pf-input { background: #fff; color: #17324d; }
+.pf-input:focus { border-color: var(--gold); }
+.pf-input::placeholder { color: #9aa9b7; }
+.profile-chip { color: #17324d; }
+.pf-preview-name.placeholder { color: rgba(255, 255, 255, 0.75); }
+@media (max-width: 600px) {
+  .title-mascot.left { left: -26%; }
+  .title-mascot.right { right: -24%; }
+}

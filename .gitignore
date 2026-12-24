@@ -1,0 +1,3 @@
+# Archivos que generan las pruebas automáticas
+tools/chrome-profile-*/
+tools/shots/

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>El Pibble Juego Navideño</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Pibbles navideños subiendo por los costados -->
+  <div id="hearts-bg" aria-hidden="true"></div>
+
+  <!-- Nieve y piso nevado de las pantallas de juego -->
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div id="snow-floor" aria-hidden="true"></div>
+
+  <!-- Confeti y serpentinas -->
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <!-- PANTALLA 1: El regalo de navidad (se soba hasta que se abre) -->
+  <section id="screen-gift" class="screen active">
+    <div id="gift" class="gift" role="button" aria-label="Regalo: deslízate sobre él para abrirlo">
+      <div class="gift-light" aria-hidden="true"></div>
+      <svg class="gift-svg" viewBox="0 0 240 250" aria-hidden="true">
+        <ellipse class="gift-shadow" cx="120" cy="240" rx="96" ry="9" />
+        <g class="gift-box">
+          <rect x="34" y="112" width="172" height="124" rx="12" fill="#1f9d55" stroke="#0f6b37" stroke-width="5" />
+          <g fill="#ffffff" opacity="0.9">
+            <circle cx="62" cy="140" r="6" /><circle cx="70" cy="200" r="5" /><circle cx="168" cy="146" r="5" />
+            <circle cx="182" cy="206" r="6" /><circle cx="84" cy="170" r="3.5" /><circle cx="160" cy="180" r="3.5" />
+          </g>
+          <rect x="106" y="112" width="28" height="124" fill="#e02b3c" stroke="#9e1220" stroke-width="4" />
+          <path d="M40 118h160" stroke="#0f6b37" stroke-width="4" opacity="0.35" />
+        </g>
+        <g class="gift-lid">
+          <rect x="22" y="80" width="196" height="38" rx="10" fill="#27b562" stroke="#0f6b37" stroke-width="5" />
+          <rect x="104" y="80" width="32" height="38" fill="#e02b3c" stroke="#9e1220" stroke-width="4" />
+          <g class="gift-bow" stroke="#9e1220" stroke-width="4" stroke-linejoin="round">
+            <path d="M120 80C96 40 52 46 62 70c6 14 34 14 58 10z" fill="#ff4153" />
+            <path d="M120 80c24-40 68-34 58-10-6 14-34 14-58 10z" fill="#ff4153" />
+            <path d="M118 82l-22 30M122 82l22 30" fill="none" stroke-width="9" stroke-linecap="round" />
+            <path d="M118 82l-22 30M122 82l22 30" fill="none" stroke="#ff4153" stroke-width="4" stroke-linecap="round" />
+            <circle cx="120" cy="78" r="12" fill="#e02b3c" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="tap-progress"><div id="tap-bar" class="tap-bar"></div></div>
+
+    <div id="xmas-msg" class="anniv hidden">
+      <h1 class="anniv-title">
+        <span>¡Feliz</span> <span>Navidad</span> <span>Amorr!!</span>
+      </h1>
+      <button id="btn-continue" class="btn">Continuar</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: Intro negra -->
+  <section id="screen-intro" class="screen dark">
+    <p id="typed" class="typed"></p>
+  </section>
+
+  <!-- PANTALLA 3: Portada del juego -->
+  <section id="screen-title" class="screen">
+    <div class="title-stage">
+      <img class="title-mascot left" src="img/navidad/n3.png" alt="">
+      <img class="title-mascot right" src="img/navidad/n5.png" alt="">
+      <h1 class="game-title" aria-label="El Pibble Juego Navideño">
+        <span class="gt-small">El</span>
+        <span class="gt-big" id="gt-pibble">Pibble</span>
+        <span class="gt-mid">Juego</span>
+        <span class="gt-xmas">Navideño</span>
+      </h1>
+    </div>
+    <button id="btn-play" class="btn btn-play">Iniciar juego</button>
+  </section>
+
+  <!-- PANTALLA 3b: Crear perfil -->
+  <section id="screen-profile" class="screen">
+    <h2 class="lv-title">Crea tu perfil</h2>
+    <div class="pf-body">
+      <div class="pf-preview">
+        <div id="pf-preview-photo" class="pf-avatar big empty"></div>
+        <p id="pf-preview-name" class="pf-preview-name">Tu nombre</p>
+      </div>
+      <div class="pf-form">
+        <label class="pf-label" for="pf-name">¿Cómo te llamas?</label>
+        <input id="pf-name" class="pf-input" type="text" maxlength="16" autocomplete="off" placeholder="Escribe tu nombre">
+        <p class="pf-label" id="pf-photos-label">Elige tu foto</p>
+        <div id="pf-photos" class="pf-photos" role="radiogroup" aria-labelledby="pf-photos-label"></div>
+        <button id="btn-profile-done" class="btn" disabled>Listo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 4: Selección de niveles -->
+  <section id="screen-levels" class="screen">
+    <header class="lv-header">
+      <h2 class="lv-title">Elige tu nivel</h2>
+      <p id="lv-count" class="lv-count"></p>
+    </header>
+    <div id="level-map" class="level-map">
+      <svg id="level-path" class="level-path" aria-hidden="true"></svg>
+      <img id="level-buddy" class="level-buddy" src="img/navidad/n2.png" alt="">
+    </div>
+    <div id="lv-toast" class="toast"></div>
+  </section>
+
+  <!-- PANTALLA 5: Wordle -->
+  <section id="screen-wordle" class="screen">
+    <button id="btn-back" class="btn-back" aria-label="Volver a los niveles">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      Niveles
+    </button>
+    <header class="w-header">
+      <h2 class="w-title">La pibble palabra navideña</h2>
+      <p id="w-level" class="w-level">Palabra 1 de 5</p>
+      <div id="w-progress" class="w-progress"></div>
+    </header>
+
+    <div id="board" class="board"></div>
+
+    <div id="keyboard" class="keyboard"></div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Introducción al empezar una partida nueva -->
+    <div id="w-intro" class="w-intro hidden">
+      <div class="w-intro-card">
+        <div class="w-intro-pibbles">
+          <img src="img/navidad/n1.png" alt="" draggable="false">
+          <img src="img/navidad/n4.png" alt="" draggable="false">
+          <img src="img/navidad/n6.png" alt="" draggable="false">
+        </div>
+        <p class="w-intro-text">Ayuda a los pibbles a conocer las cosas importantes de navidad</p>
+        <button id="w-intro-go" class="btn">¡Vamos!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 5-vida: se llenaron los 6 intentos del Wordle, hay que revivir al pibble -->
+  <section id="screen-revive" class="screen dark revive-screen">
+    <h2 class="revive-title">¡Oh no! Rápido washeenle la Belly al pibble para que reviva</h2>
+
+    <div id="revive-stage" class="revive-stage">
+      <div class="revive-timer"><div id="revive-timer-fill" class="revive-timer-fill"></div></div>
+      <div id="revive-pet" class="revive-pet" role="button" aria-label="Wachéale la Belly al pibble">
+        <img src="img/pibble-revive.png" alt="" draggable="false">
+      </div>
+      <div class="tap-progress revive-progress"><div id="revive-bar" class="tap-bar"></div></div>
+    </div>
+
+    <div id="revive-end" class="revive-end hidden">
+      <div class="revive-video-wrap">
+        <video id="revive-video" playsinline controls></video>
+      </div>
+      <p class="revive-end-msg">El pibble explotó por falta de cariño.</p>
+      <button id="revive-continue" class="btn">Continuar</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA 5-final: al terminar las 5 palabras se soba la pancita del pibble -->
+  <section id="screen-finale" class="screen">
+    <h2 class="finale-title">¡Arriba, lo lograste, sobémosle la belly al pibble!</h2>
+    <div id="finale-pet" class="finale-pet" role="button" aria-label="Sóbale la pancita al pibble">
+      <img src="img/pibble-revive.png" alt="" draggable="false">
+    </div>
+    <div class="tap-progress finale-progress"><div id="finale-bar" class="tap-bar"></div></div>
+  </section>
+
+  <!-- PANTALLA 6: Nivel completado -->
+  <section id="screen-done" class="screen">
+    <div class="done-heart"></div>
+    <h2 id="done-title" class="done-title">¡Encontraste tu primer regalo!</h2>
+    <p id="done-sub" class="done-sub">Adivinaste las 5 palabras, eres la más inteligente</p>
+    <button id="btn-next" class="btn">Ver niveles</button>
+  </section>
+
+  <!-- PANTALLA 7: Nivel aún sin juego -->
+  <section id="screen-soon" class="screen">
+    <div class="done-heart"></div>
+    <h2 id="soon-title" class="done-title">Nivel 2</h2>
+    <p class="done-sub">Este regalo todavía se está envolviendo. Vuelve pronto.</p>
+    <button id="btn-soon-back" class="btn">Ver niveles</button>
+  </section>
+
+  <!-- Perfil arriba a la izquierda -->
+  <button id="profile-chip" class="profile-chip hidden" aria-label="Editar perfil">
+    <span id="chip-photo" class="pf-avatar small"></span>
+    <span id="chip-name" class="chip-name"></span>
+  </button>
+
+  <!-- Solo aparece en modo de prueba (?prueba en la dirección) -->
+  <button id="btn-skip" class="btn-skip hidden">Saltar nivel</button>
+  <button id="btn-skip-intro" class="btn-skip intro hidden">Saltar intro</button>
+
+  <script src="script.js"></script>
+</body>
+</html>
