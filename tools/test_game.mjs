@@ -107,7 +107,9 @@ const introShown = () => ev(`!document.querySelector('#w-intro').classList.conta
 const confettiPixels = () => ev(`(() => { const c = document.querySelector('#confetti'); const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for (let i=3;i<d.length;i+=4) if (d[i]) n++; return n; })()`);
 const snowPixels = () => ev(`(() => { const c = document.querySelector('#snow'); const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for (let i=3;i<d.length;i+=4) if (d[i]) n++; return n; })()`);
 const spState = () => ev(`Splunke._test.state()`);
-const WRONG7 = ['ZZZZZZZ', 'MMMMMMM', 'TTTTTTT', 'UUUUUUU', 'QQQQQQQ', 'WWWWWWW'];
+const WRONG6 = ['ZZZZZZ', 'MMMMMM', 'TTTTTT', 'UUUUUU', 'QQQQQQ', 'WWWWWW'];
+const hintVisible = () => ev(`!document.querySelector('#w-hint').classList.contains('hidden')`);
+const hintSay = () => ev(`document.querySelector('#w-hint-say').textContent`);
 
 async function submitAndWait(r) {
   await key('Enter');
@@ -209,6 +211,8 @@ try {
   await clickSel('.pf-option[data-i="2"]');
   await sleep(300);
   check('Foto elegida marcada', await ev(`document.querySelector('.pf-option[data-i="2"]').classList.contains('selected') && document.querySelectorAll('.pf-option.selected').length === 1`));
+  check('Las 6 fotos y la vista previa tienen gorrito de navidad', await ev(`document.querySelectorAll('.pf-option .pf-hat').length === 6 && !!document.querySelector('#pf-preview-photo .pf-hat')`));
+  await shot('perfil-gorritos');
   await ev(`document.querySelector('#pf-name').value = '   '; document.querySelector('#pf-name').dispatchEvent(new Event('input'))`);
   check('Un nombre de puros espacios no vale', await ev(`document.querySelector('#btn-profile-done').disabled`));
   await ev(`document.querySelector('#pf-name').value = '  Mi   Pibble '; document.querySelector('#pf-name').dispatchEvent(new Event('input'))`);
@@ -267,13 +271,13 @@ try {
   check('Título "La pibble palabra navideña"', (await ev(`document.querySelector('.w-title').textContent`)) === 'La pibble palabra navideña');
   check('5 puntos de progreso sin emojis', await ev(`(() => { const s = [...document.querySelectorAll('#w-progress span')]; return s.length === 5 && s.every(x => x.textContent === ''); })()`));
 
-  // ---------- Palabra 1: PIBBLE YEAY (10 letras + espacio) ----------
-  check('P1: 10 fichas con letra', (await cols()) === 10);
-  check('P1: un espacio entre PIBBLE y YEAY', await ev(`(() => { const ch = [...document.querySelectorAll('#board .row')[0].children]; return ch.length === 11 && ch[6].classList.contains('tile-gap') && ch.filter(c => c.classList.contains('tile-gap')).length === 1; })()`));
+  // ---------- Palabra 1: PIBBLE YAY (9 letras + espacio) ----------
+  check('P1: 9 fichas con letra (PIBBLE YAY)', (await cols()) === 9);
+  check('P1: un espacio entre PIBBLE y YAY', await ev(`(() => { const ch = [...document.querySelectorAll('#board .row')[0].children]; return ch.length === 10 && ch[6].classList.contains('tile-gap') && ch.filter(c => c.classList.contains('tile-gap')).length === 1; })()`));
   check('P1: 6 filas', (await ev(`document.querySelectorAll('#board .row').length`)) === 6);
-  await shot('wordle-pibble-yeay-pc');
+  await shot('wordle-pibble-yay-pc');
   // Un intento fallido completo + letras a medias, y salir
-  await typeWord('ZZZZZZZZZZ');
+  await typeWord('ZZZZZZZZZ');
   await key('Enter');
   await sleep(4200);
   await typeWord('PIB');
@@ -285,13 +289,13 @@ try {
   await clickSel('.lv-node[data-level="0"] .lv-sticker');
   await sleep(1500);
   check('Partida guardada: sin introducción al volver', !(await introShown()));
-  check('Al volver sigue el intento enviado con sus colores', (await rowText(0)) === 'ZZZZZZZZZZ' && JSON.stringify(await rowState(0)) === JSON.stringify(Array(10).fill('absent')));
+  check('Al volver sigue el intento enviado con sus colores', (await rowText(0)) === 'ZZZZZZZZZ' && JSON.stringify(await rowState(0)) === JSON.stringify(Array(9).fill('absent')));
   check('Al volver siguen las letras a medias', (await rowText(1)) === 'PIB' && (await levelText()) === 'Palabra 1 de 5');
   check('Al volver el teclado conserva colores', (await keyState('Z')) === 'absent');
   await typeWord('BLE');
   check('Las letras saltan el espacio solas', await ev(`(() => { const ch = [...document.querySelectorAll('#board .row')[1].children]; return ch[5].textContent === 'E' && ch[6].textContent === '' && ch[7].textContent === ''; })()`));
-  await typeWord('YEAY');
-  check('Se puede seguir escribiendo donde quedó', (await rowText(1)) === 'PIBBLEYEAY');
+  await typeWord('YAY');
+  check('Se puede seguir escribiendo donde quedó', (await rowText(1)) === 'PIBBLEYAY');
   // Salir justo mientras se voltean las fichas de la palabra correcta
   await key('Enter');
   await sleep(300);
@@ -301,7 +305,7 @@ try {
   await clickSel('.lv-node[data-level="0"] .lv-sticker');
   await sleep(1500);
   check('Acertar y salir a mitad cuenta: sigue en la palabra 2', (await levelText()) === 'Palabra 2 de 5' && (await rowText(0)) === '' && (await ev(`document.querySelectorAll('#w-progress span.won').length`)) === 1);
-  check('P2: REGALOS tiene 7 fichas y ningún espacio', (await cols()) === 7 && (await ev(`!document.querySelector('#board .tile-gap')`)));
+  check('P2: REGALO tiene 6 fichas y ningún espacio', (await cols()) === 6 && (await ev(`!document.querySelector('#board .tile-gap')`)));
   // Recargar la página también conserva la partida
   await send('Page.reload');
   await sleep(1500);
@@ -329,24 +333,39 @@ try {
   for (let i = 0; i < 4; i++) await key('Backspace');
   check('P1: borrar de más no rompe la fila', (await rowText(0)) === '');
   await typeWord('BBBBBBBBBBBB');
-  check('P1: no se puede escribir más de 10 letras', (await rowText(0)) === 'BBBBBBBBBB');
+  check('P1: no se puede escribir más de 9 letras', (await rowText(0)) === 'BBBBBBBBB');
   await submitAndWait(0);
-  check('P1: BBBBBBBBBB vs PIBBLE YEAY', JSON.stringify(await rowState(0)) === JSON.stringify(['absent','absent','correct','correct','absent','absent','absent','absent','absent','absent']), JSON.stringify(await rowState(0)));
+  check('P1: BBBBBBBBB vs PIBBLE YAY', JSON.stringify(await rowState(0)) === JSON.stringify(['absent','absent','correct','correct','absent','absent','absent','absent','absent']), JSON.stringify(await rowState(0)));
   check('P1: tecla B en verde', (await keyState('B')) === 'correct');
-  await typeWord('PIBBLEYEAY');
+  await typeWord('PIBBLEYAY');
   await submitAndWait(1);
-  check('P1: PIBBLE YEAY todo verde', (await rowState(1)).every((s) => s === 'correct'));
+  check('P1: PIBBLE YAY todo verde', (await rowState(1)).every((s) => s === 'correct'));
   check('P1: mensaje "¡Eso papita!"', (await ev(`document.querySelector('#toast').textContent`)) === '¡Eso papita!');
   await waitFor(`document.querySelector('#w-level').textContent === 'Palabra 2 de 5'`, 7000);
   check('P1→P2: avanza y marca 1 punto', (await ev(`document.querySelectorAll('#w-progress span.won').length`)) === 1);
   check('P2: teclado reiniciado', (await keyState('B')) === '-');
 
-  // ---------- Palabra 2: REGALOS (7), sistema de vidas ----------
+  // ---------- Palabra 2: REGALO (6), pista y sistema de vidas ----------
   await typeWord('QQQQ'); // durante animación de entrada
   for (let i = 0; i < 4; i++) await key('Backspace');
-  for (let r = 0; r < 6; r++) { await typeWord(WRONG7[r]); await submitAndWait(r); }
+  for (let r = 0; r < 2; r++) { await typeWord(WRONG6[r]); await submitAndWait(r); }
+  check('Pista: antes de la mitad de los intentos no aparece', !(await hintVisible()));
+  await typeWord(WRONG6[2]);
+  await submitAndWait(2);
+  await sleep(700);
+  check('Pista: a la mitad de los intentos aparece un pibble', (await hintVisible()) && (await hintSay()) === '¡Sóbale la pancita para una pista!');
+  check('Pista: el pibble está a la izquierda del tablero, sin taparlo', await ev(`(() => { const h = document.querySelector('#w-hint').getBoundingClientRect(), b = document.querySelector('#board').getBoundingClientRect(); return h.right <= b.left && h.left >= 0 && h.top >= 0 && h.bottom <= innerHeight; })()`));
+  await shot('wordle-pista-pc');
+  await rubOver('#w-hint-pet', 24);
+  await sleep(300);
+  check('Pista: al sobarle la pancita dice la pista de REGALO', (await hintSay()) === 'PistaSinónimo de obsequio', await hintSay());
+  check('Pista: no revela la palabra', !(await ev(`document.body.innerText`)).includes('REGALO'));
+  check('Pista: queda guardada', await ev(`JSON.parse(localStorage.getItem('pibblenavidad-partida'))[0].hint === true`));
+  await sleep(500);
+  await shot('wordle-pista-dada-pc');
+  for (let r = 3; r < 6; r++) { await typeWord(WRONG6[r]); await submitAndWait(r); }
   await waitFor(`document.querySelector('#screen-revive').classList.contains('active')`, 4000, 'pantalla de revivir al pibble');
-  check('P2: al llenar los 6 intentos NO revela la palabra', !(await ev(`document.body.innerText`)).includes('REGALOS'));
+  check('P2: al llenar los 6 intentos NO revela la palabra', !(await ev(`document.body.innerText`)).includes('REGALO'));
   check('P2: mensaje "¡Oh no! Rápido washeenle la Belly al pibble para que reviva"', (await ev(`document.querySelector('.revive-title').textContent`)) === '¡Oh no! Rápido washeenle la Belly al pibble para que reviva');
   check('P2: el pibble a revivir tiene foto cargada', await ev(`(() => { const i = document.querySelector('#revive-pet img'); return i.complete && i.naturalWidth > 0; })()`));
   check('P2: la pantalla de revivir es negra (sin nieve)', !(await winter()));
@@ -361,7 +380,8 @@ try {
   await sleep(300);
   check('P2: al revivir a tiempo, la palabra 2 empieza de cero', (await rowText(0)) === '' && (await levelText()) === 'Palabra 2 de 5');
   check('P2: vuelve la nieve al volver al juego', await winter());
-  for (let r = 0; r < 6; r++) { await typeWord(WRONG7[r]); await submitAndWait(r); }
+  check('Pista: tras revivir sigue la pista a la vista', (await hintVisible()) && (await hintSay()).includes('obsequio'));
+  for (let r = 0; r < 6; r++) { await typeWord(WRONG6[r]); await submitAndWait(r); }
   await waitFor(`document.querySelector('#screen-revive').classList.contains('active')`, 4000, 'pantalla de revivir otra vez');
   await waitFor(`!document.querySelector('#revive-end').classList.contains('hidden')`, 9500, 'se acaba el tiempo sin sobarlo');
   check('P2: sin sobarlo a tiempo, el pibble explotó', (await ev(`document.querySelector('.revive-end-msg').textContent`)) === 'El pibble explotó por falta de cariño.');
@@ -371,13 +391,14 @@ try {
   await sleep(300);
   check('P2: tras "Continuar", la palabra 2 empieza de cero', (await rowText(0)) === '' && (await levelText()) === 'Palabra 2 de 5');
   check('P2: el video se apaga al volver', (await ev(`document.querySelector('#revive-video').src`)) === '');
-  await typeWord('REGALOZ');
+  await typeWord('REGALZ');
   await key('Backspace');
-  await typeWord('S');
+  await typeWord('O');
   await submitAndWait(0);
-  check('P2: REGALOS todo verde', (await rowState(0)).every((s) => s === 'correct'));
+  check('P2: REGALO todo verde', (await rowState(0)).every((s) => s === 'correct'));
   check('P2: mensaje "¡Muy bien amorcitoo!"', (await ev(`document.querySelector('#toast').textContent`)) === '¡Muy bien amorcitoo!');
   await waitFor(`document.querySelector('#w-level').textContent === 'Palabra 3 de 5'`, 7000);
+  check('Pista: con la palabra nueva el pibble de la pista se va', !(await hintVisible()));
 
   // ---------- Palabra 3: SABRINA (7), letras repetidas con teclado en pantalla ----------
   await sleep(700);
@@ -593,6 +614,7 @@ try {
   await clickSel('.pf-option[data-i="4"]');
   await clickSel('#btn-profile-done');
   await sleep(900);
+  check('La foto de perfil tiene gorrito de navidad', await ev(`!!document.querySelector('#chip-photo .pf-hat')`));
   check('Cambiar la foto actualiza el perfil', (await ev(`document.querySelector('#chip-photo img')?.getAttribute('src')`)) === 'img/avatars/avatar5.jpg');
   await send('Page.navigate', { url: PAGE + '?reset' });
   await sleep(1500);
@@ -744,8 +766,20 @@ try {
   await sleep(2500);
   check('N3: el perrito con chupete lanza pelotas', await ev(`Splunke._test.state().balls.length > 0`));
   await shot('sp-chupete-pc');
-  await waitFor(`!document.querySelector('#sp-bubble').classList.contains('hidden') || Splunke._test.state().mode === 'falling'`, 30000, 'se rinde');
-  check('N3: si lo esquiva todo, el perrito con chupete se rinde', (await ev(`document.querySelector('#sp-bubble').textContent`)) === '¡Está bien, me rindo!', `golpes: ${await ev('window.__hits')}`);
+  await waitFor(`['attack', 'falling'].includes(Splunke._test.state().mode)`, 30000, 'ataque final');
+  check('N3: si lo esquiva todo, Super Splunke lanza su ataque final', (await spState()).mode === 'attack' && (await ev(`document.querySelector('#sp-bubble').textContent`)) === '¡Ataque final: aliento apestoso!', `golpes: ${await ev('window.__hits')}`);
+  check('N3: el perrito con chupete deja de lanzar pelotas', (await spState()).balls.length === 0);
+  await waitFor(`Splunke._test.state().clouds > 5`, 4000, 'nubes verdes');
+  check('N3: salen nubes verdes de aliento apestoso', true);
+  await sleep(500);
+  await shot('sp-aliento-pc');
+  await waitFor(`Splunke._test.state().boss.green > 0.4`, 5000, 'se pone verde');
+  check('N3: las nubes le llegan al perrito con chupete y se pone verde', true);
+  await waitFor(`document.querySelector('#sp-bubble').textContent === '¡Puaj! ¡Qué apestoso!'`, 6000, 'puaj');
+  check('N3: el perrito con chupete dice "¡Puaj! ¡Qué apestoso!"', true);
+  await shot('sp-puaj-pc');
+  await waitFor(`Splunke._test.state().boss.defeated`, 5000, 'derrotado');
+  check('N3: el perrito con chupete queda derrotado y se cae', true);
   await waitFor(`Splunke._test.state().mode === 'goal'`, 15000, 'pibble 3');
   check('N3: el bot llega al pibble 3', true, `golpes: ${await ev('window.__hits')}`);
   await ev(`clearInterval(window.__bot)`);
@@ -787,7 +821,7 @@ try {
   await ev(`LevelSave.clear(2)`);
 
   // ---------- Modo de prueba ----------
-  const skipVisible = () => ev(`!document.querySelector('#btn-skip').classList.contains('hidden')`);
+  const skipVisible = () => ev(`!!document.querySelector('#btn-skip')`);
   await clickSel('.lv-node[data-level="0"] .lv-sticker');
   await sleep(800);
   check('Sin ?prueba no aparece "Saltar nivel"', !(await skipVisible()));
@@ -811,51 +845,12 @@ try {
   await sleep(1500);
   await ev(`localStorage.setItem('pibblenavidad-perfil', JSON.stringify({ name: 'Prueba', photo: 0 })); Levels.show()`);
   await sleep(800);
-  check('Con ?prueba no aparece en los niveles', !(await skipVisible()));
+  check('Ya no existe el botón "Saltar nivel", ni con ?prueba', !(await skipVisible()));
   await openWordle();
-  check('Con ?prueba aparece en el nivel 1', await skipVisible());
-  await clickSel('#btn-skip');
+  check('Tampoco dentro de un nivel', !(await skipVisible()));
+  await clickSel('#btn-back');
   await sleep(800);
-  check('Saltar nivel completa el nivel 1', await active('#screen-done'));
-  await clickSel('#btn-next');
-  await sleep(2400);
-  check('Tras saltar, el nivel 2 se desbloquea', (await nodeClass(1)).includes('current'));
-  await clickSel('.lv-node[data-level="1"] .lv-sticker');
-  await sleep(800);
-  check('Aparece también en el nivel 2', await skipVisible());
-  await clickSel('#btn-skip');
-  await waitFor(`document.querySelector('#em-bubble').classList.contains('thanks')`, 4000, 'saltar: gracias');
-  check('Saltar con la historia abierta la cierra y sirve al primer pibble', (await ev(`document.querySelector('#em-story').classList.contains('hidden')`)) && (await ev(`document.querySelector('#em-say').textContent`)) === ORDERS[0].thanks);
-  await waitFor(`document.querySelector('#em-count').textContent === 'Pibble 2 de 5'`, 5000, 'saltar: pibble 2');
-  for (let i = 2; i <= 5; i++) {
-    await sleep(900);
-    await clickSel('#btn-skip');
-    if (i < 5) await waitFor(`document.querySelector('#em-count').textContent === 'Pibble ${i + 1} de 5'`, 6000, 'saltar: pibble ' + (i + 1));
-  }
-  await waitFor(`!document.querySelector('#em-end-btn').classList.contains('hidden')`, 6000, 'saltar: final');
-  check('Saltar de a un pibble llega al final de Flan', true);
-  await clickSel('#em-end-btn');
-  await waitFor(`document.querySelector('#screen-done').classList.contains('active')`, 4000, 'saltar: completado');
-  await clickSel('#btn-next');
-  await sleep(2400);
-  check('Saltar el nivel 2 desbloquea el 3', (await nodeClass(2)).includes('current') && (await ev(`document.querySelector('#lv-count').textContent`)) === '2 de 3 completados');
-  await clickSel('.lv-node[data-level="2"] .lv-sticker');
-  await sleep(800);
-  check('Aparece también en el nivel 3', await skipVisible());
-  await clickSel('#btn-skip');
-  await sleep(400);
-  check('Saltar con la historia abierta la cierra', (await ev(`document.querySelector('#sp-story').classList.contains('hidden')`)) && (await spState()).mode === 'ready');
-  await clickSel('#btn-skip');
-  await waitFor(`Splunke._test.state().mode === 'ready' && Splunke._test.state().stage === 1`, 8000, 'saltar: pibble 2');
-  check('Saltar le entrega el regalo al pibble 1', (await ev(`document.querySelector('#sp-count').textContent`)) === 'Pibble 2 de 3');
-  await clickSel('#btn-skip');
-  await waitFor(`!document.querySelector('#sp-story').classList.contains('hidden')`, 8000, 'saltar: historia del perrito con chupete');
-  await clickSel('#btn-skip');
-  await sleep(300);
-  await clickSel('#btn-skip');
-  await waitFor(`document.querySelector('#screen-xmas').classList.contains('active')`, 8000, 'saltar: final');
-  check('Saltar los 3 pibbles llega al arbolito final', true);
-  check('En el final no aparece "Saltar nivel"', !(await skipVisible()));
+  await ev(`[0, 1, 2].forEach((i) => Progress.complete(i))`);
 
   // ---------- Tamaños de pantalla: cada palabra real ----------
   for (const [w, h, mobile] of [[1366, 657, false], [1920, 937, false], [390, 844, true], [360, 640, true], [414, 736, true]]) {
@@ -872,7 +867,22 @@ try {
       })()`);
       const ok = m.kbBottom <= m.H + 1 && m.kbRight <= m.W + 1 && m.bdRight <= m.W && m.bdLeft >= 0 && m.bdTop >= m.hdBottom - 1 && m.bdBottom <= m.kbTop + 1 && m.tile >= 26;
       check(`Diseño ${w}x${h}, palabra ${word + 1}: todo visible sin encimarse`, ok, JSON.stringify(m));
-      if (word === 0 && w === 390) await shot('wordle-pibble-yeay-cel');
+      if (word === 0 && w === 390) await shot('wordle-pibble-yay-cel');
+    }
+    // La pista a la mitad de los intentos, ya dada (el globo más grande)
+    for (const [hw, hist] of [[4, ['ZZZZZZZ', 'MMMMMMM', 'TTTTTTT']], [0, ['ZZZZZZZZZ', 'MMMMMMMMM', 'TTTTTTTTT']]]) {
+    await ev(`(() => { Wordle.stop(); LevelSave.set(0, { word: ${hw}, history: ${JSON.stringify(hist)}, row: 3, typing: '', hint: true }); showScreen('#screen-wordle'); Wordle.start(); })()`);
+    await sleep(1100);
+    const hm = await ev(`(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      const h = r('#w-hint'), kb = r('#keyboard'), bd = r('#board'), back = r('#btn-back');
+      const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      return { visible: !document.querySelector('#w-hint').classList.contains('hidden'), side: document.querySelector('#w-hint').classList.contains('side'), left: Math.round(h.left), right: Math.round(h.right), top: Math.round(h.top), bottom: Math.round(h.bottom), hitsKb: hit(h, kb), hitsBoard: hit(h, bd), hitsBack: hit(h, back), tile: Math.round(document.querySelector('#board .tile').getBoundingClientRect().width), W: innerWidth, H: innerHeight };
+    })()`);
+    const okH = hm.visible && hm.left >= 0 && hm.right <= hm.W && hm.top >= 0 && hm.bottom <= hm.H && !hm.hitsKb && !hm.hitsBack && !hm.hitsBoard && hm.tile >= 24;
+    check(`Pista ${w}x${h}, palabra ${hw + 1}: el pibble se ve sin tapar el teclado ni el tablero`, okH, JSON.stringify(hm));
+    if (w === 390) await shot('wordle-pista-cel-' + hw);
+    if (w === 360) await shot('wordle-pista-cel360-' + hw);
     }
   }
   for (const [w, h, mobile] of [[1366, 657, false], [1920, 937, false], [390, 844, true], [360, 640, true], [414, 736, true]]) {
@@ -960,7 +970,7 @@ try {
   await clickSel('#w-intro-go');
   await sleep(300);
   // Teclear durante la animación de acierto no ensucia la palabra siguiente
-  await typeWord('PIBBLEYEAY');
+  await typeWord('PIBBLEYAY');
   await key('Enter');
   await sleep(3500);
   await typeWord('XYZ');

@@ -127,6 +127,15 @@
 
     <div id="keyboard" class="keyboard"></div>
 
+    <!-- Pista: aparece a la mitad de los intentos; se le soba la pancita al pibble -->
+    <div id="w-hint" class="w-hint hidden">
+      <p id="w-hint-say" class="w-hint-say"></p>
+      <div id="w-hint-pet" class="w-hint-pet" role="button" aria-label="Sóbale la pancita al pibble para una pista">
+        <img src="img/pibble-revive.png" alt="" draggable="false">
+      </div>
+      <div class="w-hint-progress"><div id="w-hint-bar" class="w-hint-bar"></div></div>
+    </div>
+
     <div id="toast" class="toast"></div>
 
     <!-- Introducción al empezar una partida nueva -->
@@ -371,7 +380,6 @@
   </button>
 
   <!-- Solo aparece en modo de prueba (?prueba en la dirección) -->
-  <button id="btn-skip" class="btn-skip hidden">Saltar nivel</button>
   <button id="btn-skip-intro" class="btn-skip intro hidden">Saltar intro</button>
 
   <script src="script.js"></script>

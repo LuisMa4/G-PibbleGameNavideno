@@ -11,7 +11,7 @@ Regalo web de navidad: deslizarse sobre un regalo para abrirlo, una intro y "El 
 
 Abrir `index.html` en el navegador (no necesita instalar nada).
 
-- `index.html?prueba`: muestra los botones *Saltar intro* y *Saltar nivel*.
+- `index.html?prueba`: muestra el botón *Saltar intro*.
 - `index.html?reset`: empieza de cero (borra el perfil y el progreso guardados).
 
 ## Probar
