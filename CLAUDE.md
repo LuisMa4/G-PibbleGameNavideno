@@ -23,7 +23,13 @@ Regalo web de navidad del usuario (LuisMa4) para su enamorada. Nació como copia
   - Al empezar una partida **nueva** sale la introducción `#w-intro` ("Ayuda a los pibbles a conocer las cosas importantes de navidad", botón *¡Vamos!*, también con Enter); mientras está abierta el teclado no escribe. Con partida guardada no aparece. El botón *Niveles* queda por encima de la introducción (`z-index`), para poder volver.
   - **Sistema de vidas** (`#screen-revive`, módulo `Revive`), igual que antes: al llenar los 6 intentos sin acertar hay que sobarle la belly al pibble en 8 s (`REVIVE_TIME_MS`); si no, sale `img/pibble-explota.mp4` (video local, no enlazar a YouTube). En ambos casos la palabra vuelve a empezar desde la fila 0. Para vaciar el `<video>` usar `removeAttribute('src')` + `load()`, no `video.src = ''`.
   - **Final** (`#screen-finale`, módulo `Finale`): tras la 5.ª palabra sale "¡Arriba, lo lograste, sobémosle la belly al pibble!" con `img/pibble-revive.png` para sobar (sin tiempo, `FINALE_DISTANCE`); al llenarse, confeti y `levelComplete`. Si sale o recarga a mitad, la partida guardada queda en `word === WORDS.length` y al volver al nivel aparece otra vez el final. `LEVELS[0].stop` corta también el final (`Finale.stop`).
-- **Nivel 2, El emoliente de Pompompurin** y **Nivel 3, Plunke reparte regalos**: todavía **sin juego** (no tienen `play`, muestran `#screen-soon`). Idea del usuario: en uno, Pompompurin sirve emoliente a varios clientes; en el otro, Plunke (un perrito superhéroe) reparte regalos a los pibbles. Falta que el usuario cuente cómo se juegan.
+- **Nivel 2, El emoliente de Pompompurin** (`#screen-emoliente`, módulo `Emoliente`): Pompompurin, "Flan", se lastimó su manito y ella lo ayuda a servir emolientes a 5 pibbles para que vuelva a casa a pasar la navidad con su flaquita (idea del usuario; los textos de la historia, los pedidos y los "gracias" los escribió Claude y el usuario puede cambiarlos).
+  - Partida nueva: la historia en 3 pantallas (`EMOLIENTE_STORY`, overlay `#em-story`, botón *Siguiente* / *¡Ayudemos a Flan!*). Luego llega rodando el **carrito** (SVG inspirado en la foto que mandó el usuario: toldo a rayas azul y blanco con borde ondulado, letrero "Emolientes Flan", cuerpo azul oscuro con ribete blanco, rueda de madera de rayos que gira, manijas, olla con vapor) con **Flan dibujado en SVG** (`<symbol id="flan-sym">`, con la manito vendada) detrás del mostrador.
+  - Llegan los pibbles de uno en uno desde la izquierda (`EMOLIENTE_ORDERS`: imagen, lo que dice, ingredientes en orden y su "gracias"). El globo `#em-bubble` muestra el pedido como fichas numeradas. Ella toca los ingredientes **en orden empezando por el vaso** (7 botones de `EMOLIENTE_INGREDIENTS`, también con las teclas 1 a 7). Si se equivoca: el botón tiembla y avisa ("Primero el vaso" / "Ups, ese no va ahora"), sin castigo. El vaso aparece en el mostrador y se llena por capas de colores; con el emoliente echa vapor.
+  - Al completar el pedido, el vaso vuela solo hasta el pibble, el pibble da las gracias, salta y se va. A los 5: Flan agradece (`EMOLIENTE_END`), botón *¡Feliz navidad, Flan!* → el carrito se va rodando a la derecha → nivel completado.
+  - Guarda `{served, step}` (se guarda antes de las animaciones; `served === 5` = falta el final). En este nivel no suben pibbles por los costados (`sidePibbles: false` en `LEVELS`), porque los pibbles son los clientes. *Saltar nivel* (modo prueba) sirve el pedido actual de golpe.
+  - Los overlays de introducción (`#w-intro`, `#em-story`) van con `z-index: 5`, debajo del botón *Niveles* (`z-index: 6`): si no, lo tapan y no se puede volver al mapa (pasó dos veces).
+- **Nivel 3, Plunke reparte regalos**: todavía **sin juego** (no tiene `play`, muestra `#screen-soon`). Idea del usuario: ayudar a Plunke, un perrito superhéroe, a repartir regalos a los pibbles. Falta que el usuario cuente cómo se juega.
 - Se quitaron a pedido del usuario los niveles del aniversario (grid, momentos, conexiones, quiz) y el cofre con la carta.
 - Mapa de niveles: en pantallas anchas va en **fila horizontal en zigzag**; en celular, en columna, con scroll automático al nivel actual.
 - `?reset` se quita de la dirección con `history.replaceState` después de usarse.
@@ -39,9 +45,9 @@ Regalo web de navidad del usuario (LuisMa4) para su enamorada. Nació como copia
 - localStorage con claves **`pibblenavidad-*`** (`-perfil`, `-progreso`, `-partida`), distintas a las del juego del aniversario para que no se pisen si los abre en el mismo navegador. `?reset` borra las tres.
 - `LevelSave` (por índice de nivel): **la partida en curso se guarda en cada cambio**. Wordle guarda `{word, history, row, typing}`. Se guarda **antes** de las animaciones. `levelComplete(i)` lo borra. En el mapa, un nivel con partida guardada dice **Continuar**.
 - Los módulos con `await` usan un contador **`session`**: `start()` y `stop()` lo incrementan y cada `await` lo revisa. Mantener este patrón en niveles nuevos.
-- `Confetti`: canvas con `rain(ms)`, `burst(x, y, n)` y `stop()`. `Snow`: canvas de copos con `start()`, `stop()` y `running()`.
+- `Confetti`: canvas con `rain(ms)`, `burst(x, y, n)` y `stop()`. `Snow`: canvas de copos con `start()`, `stop()` y `running()`. Los dos borran con `clearAll()` (transformación identidad): con el zoom del navegador por debajo de 100 % (`devicePixelRatio < 1`, común en laptops), `clearRect` con la escala puesta borraba solo una parte y las serpentinas se quedaban pegadas abajo y a un lado.
 
-### Agregar un nivel (por ejemplo, Pompompurin o Plunke)
+### Agregar un nivel (por ejemplo, Plunke)
 1. Crear `<section id="screen-x" class="screen">` con un `.btn-back`.
 2. Escribir un módulo con `start()` y `stop()` y el patrón `session`. Guardar su estado con `LevelSave.set(i, …)` en cada cambio y restaurarlo en `start()`. Al terminar, `levelComplete(Levels.current())`.
 3. Ponerle `screen`, `play` y `stop` a su entrada de `LEVELS`, y agregar su pantalla a `SKIPPABLE_SCREENS`, `PROFILE_SCREENS` y `WINTER_SCREENS` (fondo celeste con nieve).
@@ -60,9 +66,10 @@ Regalo web de navidad del usuario (LuisMa4) para su enamorada. Nació como copia
 node tools/test_game.mjs index.html
 ```
 
-- Abre Chrome headless (`C:/Program Files/Google/Chrome/Application/chrome.exe`) por CDP, sin dependencias (Node 22+). Juega todo el recorrido con teclado y mouse reales: abrir el regalo, la intro, perfil, introducción del Wordle, las 5 palabras (espacio de PIBBLE YEAY, repetidas, Ñ, vidas y video), el final de la pancita (también recargando a mitad), desbloqueos, "pronto", `?prueba`, `?reset`, salir a mitad de partida, tamaños de laptop y celular con cada largo de palabra, y que no haya errores de JS.
+- Abre Chrome headless (`C:/Program Files/Google/Chrome/Application/chrome.exe`) por CDP, sin dependencias (Node 22+). Juega todo el recorrido con teclado y mouse reales: abrir el regalo, la intro, perfil, introducción del Wordle, las 5 palabras (espacio de PIBBLE YEAY, repetidas, Ñ, vidas y video), el final de la pancita (también recargando a mitad), el carrito de Flan (historia, orden de ingredientes, errores, teclado, salir y recargar a mitad, final), serpentinas con zoom de 80 y 90 %, desbloqueos, "pronto", `?prueba`, `?reset`, salir a mitad de partida, tamaños de laptop y celular con cada largo de palabra, y que no haya errores de JS.
 - Guarda capturas en `tools/shots/` (ignoradas por git). **Mirarlas** con Read para revisar el diseño.
-- Última corrida: **178/178**.
+- Última corrida: **224/224**.
+- Después de navegar, la página puede tardar en ejecutar el script (la hoja de Google Fonts lo retrasa): en scripts de prueba nuevos, esperar `typeof Levels !== 'undefined'` antes de usar el juego.
 - Para filtrar la salida: `| Select-String "FAIL|pruebas"`.
 
 ## Trampas del entorno (Windows, PowerShell 5.1)
@@ -76,7 +83,8 @@ node tools/test_game.mjs index.html
 
 ## Pendiente / ideas abiertas
 
-- Los juegos 2 (Pompompurin y el emoliente) y 3 (Plunke reparte regalos): falta que el usuario explique cómo se juegan.
+- Juego 3 (Plunke reparte regalos): falta que el usuario explique cómo se juega.
+- Nivel 2: Flan está dibujado a mano en SVG; si el usuario manda una imagen de Pompompurin que prefiera, se puede cambiar.
 - No hay final del juego completo (antes era el cofre con la carta); si el usuario quiere una carta de navidad, se puede reusar esa idea.
 - **TEMPORAL**: `TEST_MODE` también se activa solo en `localhost`/`127.0.0.1`. Quitar esa condición cuando lo pida.
 - Antes de entregárselo: abrir con `?reset` en el dispositivo de ella para empezar de cero.

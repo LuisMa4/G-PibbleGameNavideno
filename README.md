@@ -3,7 +3,7 @@
 Regalo web de navidad: deslizarse sobre un regalo para abrirlo, una intro y "El Pibble Juego Navideño", con perfil y niveles que se desbloquean uno por uno.
 
 - **Nivel 1**: La pibble palabra navideña (Wordle de 5 palabras navideñas, con vidas y un pibble al que hay que sobarle la pancita al final).
-- **Nivel 2**: El emoliente de Pompompurin (próximamente).
+- **Nivel 2**: El emoliente de Pompompurin (ayudar a Flan a servir emolientes a 5 pibbles armándolos en orden).
 - **Nivel 3**: Plunke reparte regalos (próximamente).
 
 ## Usar

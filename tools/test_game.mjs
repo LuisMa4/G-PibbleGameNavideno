@@ -463,8 +463,110 @@ try {
   await sleep(1000);
   await shot('niveles-desbloqueado');
   await clickSel('.lv-node[data-level="1"] .lv-sticker');
+  await sleep(1200);
+  // ---------- Nivel 2: El emoliente de Pompompurin ----------
+  const emCount = () => ev(`document.querySelector('#em-count').textContent`);
+  const emSay = () => ev(`document.querySelector('#em-say').textContent`);
+  const emChips = () => ev(`[...document.querySelectorAll('#em-order .em-chip')].map(c => c.classList.contains('done') ? 'x' : c.classList.contains('next') ? '>' : '-').join('')`);
+  const cupVisible = () => ev(`!document.querySelector('#em-cup').classList.contains('hidden')`);
+  const ORDERS = await ev('EMOLIENTE_ORDERS');
+  const INGS = await ev('EMOLIENTE_INGREDIENTS.map(x => x.id)');
+  check('Nivel 2 abre el carrito de emolientes', await active('#screen-emoliente'));
+  check('Fondo celeste con nieve en el nivel 2', await winter());
+  check('Sin pibbles en los costados (los pibbles son los clientes)', (await pibbleOpacity()) === '0');
+  check('Primera vez: aparece la historia de Flan', await ev(`!document.querySelector('#em-story').classList.contains('hidden')`));
+  check('Historia: Pompompurin, al que le dicen Flan', (await ev(`document.querySelector('#em-story-text').textContent`)).includes('le dicen Flan'));
+  await sleep(600);
+  await shot('em-historia-pc');
+  await key('1');
+  check('Con la historia abierta los números no sirven ingredientes', !(await cupVisible()));
+  await clickSel('#em-story-next');
+  await sleep(300);
+  check('Historia 2: se lastimó su manito', (await ev(`document.querySelector('#em-story-text').textContent`)).includes('manito'));
+  await key('Enter');
+  await sleep(300);
+  check('Historia 3: volver a casa con su flaquita', (await ev(`document.querySelector('#em-story-text').textContent`)).includes('flaquita') && (await ev(`document.querySelector('#em-story-next').textContent`)) === '¡Ayudemos a Flan!');
+  await clickSel('#em-story-next');
+  await sleep(1400);
+  check('Al cerrar la historia llega el carrito y el primer pibble', (await ev(`document.querySelector('#em-story').classList.contains('hidden')`)) && (await emCount()) === 'Pibble 1 de 5');
+  check('El carrito tiene toldo, rueda, olla y a Flan', await ev(`!!document.querySelector('#em-cart .em-wheel') && !!document.querySelector('#em-cart .em-pot') && !!document.querySelector('#em-cart use[href="#flan-sym"]')`));
+  check('El pibble cliente carga', await ev(`(() => { const i = document.querySelector('#em-customer-img'); return i.complete && i.naturalWidth > 0 && i.src.includes('img/navidad/'); })()`));
+  check('Pedido 1: lo que dice el pibble', (await emSay()) === ORDERS[0].say);
+  check('Pedido 1: ingredientes en orden, empezando por el vaso', (await emChips()) === '>' + '-'.repeat(ORDERS[0].items.length - 1) && (await ev(`document.querySelector('#em-order .em-chip').textContent.includes('Vaso')`)));
+  check('7 ingredientes para elegir', (await ev(`document.querySelectorAll('.em-ing').length`)) === 7);
+  await shot('em-pedido-pc');
+  await clickSel('.em-ing[data-ing="miel"]');
+  check('Sin vaso no se puede empezar', (await ev(`document.querySelector('#em-toast').textContent`)) === 'Primero el vaso' && !(await cupVisible()));
+  await clickSel('.em-ing[data-ing="vaso"]');
+  check('El vaso aparece en el carrito', (await cupVisible()) && (await emChips()).startsWith('x>'));
+  await sleep(500);
+  await clickSel('.em-ing[data-ing="limon"]');
+  check('Un ingrediente equivocado avisa y no cuenta', (await ev(`document.querySelector('#em-toast').textContent`)) === 'Ups, ese no va ahora' && (await emChips()).startsWith('x>'));
+  await clickSel('.em-ing[data-ing="emoliente"]');
+  await sleep(400);
+  check('El vaso se llena con el emoliente y echa vapor', (await ev(`document.querySelectorAll('#em-cup-layers rect').length`)) === 1 && (await ev(`document.querySelector('#em-cup').classList.contains('hot')`)));
+  await shot('em-vaso-pc');
+  // Salir a mitad del pedido y volver
+  await clickSel('#btn-back-emoliente');
+  await sleep(900);
+  check('El nivel 2 dice "Continuar"', (await ev(`document.querySelector('.lv-node[data-level="1"] .lv-hint').textContent`)) === 'Continuar');
+  await clickSel('.lv-node[data-level="1"] .lv-sticker');
+  await sleep(1200);
+  check('Al volver: sin historia y el pedido sigue a medias', (await ev(`document.querySelector('#em-story').classList.contains('hidden')`)) && (await emChips()) === 'xx>' && (await cupVisible()));
+  await clickSel('.em-ing[data-ing="miel"]');
+  await sleep(1300);
+  check('Pedido listo: el vaso se entrega solo y el pibble agradece', (await emSay()) === ORDERS[0].thanks && !(await cupVisible()));
+  await shot('em-gracias-pc');
+  await waitFor(`document.querySelector('#em-count').textContent === 'Pibble 2 de 5'`, 5000, 'pibble 2');
+  await sleep(900);
+  check('Se va el pibble y llega el siguiente', (await emSay()) === ORDERS[1].say && (await ev(`document.querySelector('#em-customer-img').src`)).endsWith(ORDERS[1].pibble.split('/').pop()));
+  check('Progreso: 1 pibble atendido', (await ev(`document.querySelectorAll('#em-progress span.won').length`)) === 1);
+  // Pedido 2 con el teclado (números 1 a 7)
+  for (const id of ORDERS[1].items) { await key(String(INGS.indexOf(id) + 1)); await sleep(120); }
+  check('Con el teclado también se arma el pedido', true);
+  await sleep(1300);
+  check('Pedido 2 entregado', (await emSay()) === ORDERS[1].thanks);
+  // Salir durante el "gracias": cuenta como atendido
+  await clickSel('#btn-back-emoliente');
+  await sleep(2600);
+  check('Salir durante el agradecimiento no saca de los niveles', await active('#screen-levels'));
+  await clickSel('.lv-node[data-level="1"] .lv-sticker');
+  await sleep(1200);
+  check('Al volver sigue con el pibble 3', (await emCount()) === 'Pibble 3 de 5' && (await emSay()) === ORDERS[2].say && (await emChips()).startsWith('>'));
+  async function serve(i) {
+    for (const id of ORDERS[i].items) await clickSel(`.em-ing[data-ing="${id}"]`);
+  }
+  await serve(2);
+  await waitFor(`document.querySelector('#em-count').textContent === 'Pibble 4 de 5'`, 6000, 'pibble 4');
+  await sleep(900);
+  await serve(3);
+  await waitFor(`document.querySelector('#em-count').textContent === 'Pibble 5 de 5'`, 6000, 'pibble 5');
+  await sleep(900);
+  await serve(4);
+  await waitFor(`!document.querySelector('#em-end-btn').classList.contains('hidden')`, 6000, 'final de Flan');
+  check('Al atender a los 5, Flan agradece', (await emSay()) === '¡Gracias por ayudarme! Ya puedo volver a casa a pasar la navidad con mi flaquita' && (await ev(`document.querySelector('#em-bubble').classList.contains('from-flan')`)));
+  check('Los 5 puntos de progreso completos', (await ev(`document.querySelectorAll('#em-progress span.won').length`)) === 5 && (await emCount()) === '¡Todos atendidos!');
+  await sleep(1200);
+  await shot('em-final-pc');
+  // Recargar en el final: vuelve a aparecer el final
+  await send('Page.reload');
+  await sleep(1800);
+  await ev(`Levels.show()`);
+  await sleep(900);
+  await clickSel('.lv-node[data-level="1"] .lv-sticker');
+  await sleep(1200);
+  check('Tras recargar en el final, sigue el final de Flan', !(await ev(`document.querySelector('#em-end-btn').classList.contains('hidden')`)));
+  await clickSel('#em-end-btn');
+  await sleep(700);
+  check('Flan se va con su carrito', await ev(`document.querySelector('#em-cart').classList.contains('rolling-out')`));
+  await waitFor(`document.querySelector('#screen-done').classList.contains('active')`, 4000, 'nivel 2 completado');
+  check('Nivel 2 completado', (await ev(`document.querySelector('#done-title').textContent`)) === '¡Encontraste tu segundo regalo!');
+  await clickSel('#btn-next');
+  await sleep(2400);
+  check('Nivel 3 se desbloquea', (await nodeClass(2)).includes('current') && (await ev(`document.querySelector('#lv-count').textContent`)) === '2 de 3 completados');
+  await clickSel('.lv-node[data-level="2"] .lv-sticker');
   await sleep(1000);
-  check('Nivel 2 (Pompompurin) todavía se está envolviendo', (await active('#screen-soon')) && (await ev(`document.querySelector('#soon-title').textContent`)) === 'Nivel 2');
+  check('Nivel 3 (Plunke) todavía se está envolviendo', (await active('#screen-soon')) && (await ev(`document.querySelector('#soon-title').textContent`)) === 'Nivel 3');
   check('"Pronto" con fondo celeste y nieve', await winter());
   await shot('pronto-pc');
   await clickSel('#btn-soon-back');
@@ -475,9 +577,9 @@ try {
   await sleep(1500);
   await ev(`Levels.show()`);
   await sleep(800);
-  check('Tras recargar, el progreso sigue guardado', (await nodeClass(0)).includes('done') && (await nodeClass(1)).includes('current'));
+  check('Tras recargar, el progreso sigue guardado', (await nodeClass(0)).includes('done') && (await nodeClass(1)).includes('done') && (await nodeClass(2)).includes('current'));
   check('Tras recargar, el perfil sigue guardado', (await ev(`document.querySelector('#chip-name').textContent`)) === 'Mi Pibble');
-  check('Se guarda con claves nuevas (no pisa el juego del aniversario)', await ev(`localStorage.getItem('pibblenavidad-progreso') === '[0]' && localStorage.getItem('pibblesorpresa-progreso') === null`));
+  check('Se guarda con claves nuevas (no pisa el juego del aniversario)', await ev(`localStorage.getItem('pibblenavidad-progreso') === '[0,1]' && localStorage.getItem('pibblesorpresa-progreso') === null`));
   await clickSel('#profile-chip');
   await sleep(900);
   check('Tocar el perfil permite editarlo', (await active('#screen-profile')) && (await ev(`document.querySelector('#pf-name').value`)) === 'Mi Pibble');
@@ -527,12 +629,26 @@ try {
   check('Tras saltar, el nivel 2 se desbloquea', (await nodeClass(1)).includes('current'));
   await clickSel('.lv-node[data-level="1"] .lv-sticker');
   await sleep(800);
-  check('Aparece también en el nivel 2 ("pronto")', await skipVisible());
+  check('Aparece también en el nivel 2', await skipVisible());
   await clickSel('#btn-skip');
-  await sleep(800);
+  await waitFor(`document.querySelector('#em-bubble').classList.contains('thanks')`, 4000, 'saltar: gracias');
+  check('Saltar con la historia abierta la cierra y sirve al primer pibble', (await ev(`document.querySelector('#em-story').classList.contains('hidden')`)) && (await ev(`document.querySelector('#em-say').textContent`)) === ORDERS[0].thanks);
+  await waitFor(`document.querySelector('#em-count').textContent === 'Pibble 2 de 5'`, 5000, 'saltar: pibble 2');
+  for (let i = 2; i <= 5; i++) {
+    await sleep(900);
+    await clickSel('#btn-skip');
+    if (i < 5) await waitFor(`document.querySelector('#em-count').textContent === 'Pibble ${i + 1} de 5'`, 6000, 'saltar: pibble ' + (i + 1));
+  }
+  await waitFor(`!document.querySelector('#em-end-btn').classList.contains('hidden')`, 6000, 'saltar: final');
+  check('Saltar de a un pibble llega al final de Flan', true);
+  await clickSel('#em-end-btn');
+  await waitFor(`document.querySelector('#screen-done').classList.contains('active')`, 4000, 'saltar: completado');
   await clickSel('#btn-next');
   await sleep(2400);
   check('Saltar el nivel 2 desbloquea el 3', (await nodeClass(2)).includes('current') && (await ev(`document.querySelector('#lv-count').textContent`)) === '2 de 3 completados');
+  await clickSel('.lv-node[data-level="2"] .lv-sticker');
+  await sleep(800);
+  check('Aparece también en el nivel 3 ("pronto")', await skipVisible());
 
   // ---------- Tamaños de pantalla: cada palabra real ----------
   for (const [w, h, mobile] of [[1366, 657, false], [1920, 937, false], [390, 844, true], [360, 640, true], [414, 736, true]]) {
@@ -552,6 +668,22 @@ try {
       if (word === 0 && w === 390) await shot('wordle-pibble-yeay-cel');
     }
   }
+  for (const [w, h, mobile] of [[1366, 657, false], [1920, 937, false], [390, 844, true], [360, 640, true], [414, 736, true]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+    await ev(`(() => { stopCurrentLevel(); LevelSave.set(1, { served: 4, step: 2 }); showScreen('#screen-emoliente'); Emoliente.start(); })()`);
+    await sleep(1000);
+    const m = await ev(`(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      const hd = r('#screen-emoliente .w-header'), bb = r('#em-bubble'), st = r('#em-stage'), cart = r('#em-cart svg'), cu = r('#em-customer-img'), ing = r('#em-ingredients'), back = r('#btn-back-emoliente');
+      const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      return { ingBottom: Math.round(ing.bottom), ingRight: Math.round(ing.right), cartTop: Math.round(cart.top), cartBottom: Math.round(cart.bottom), cartW: Math.round(cart.width), cuW: Math.round(cu.width), bbBottom: Math.round(bb.bottom), bbTop: Math.round(bb.top), hdBottom: Math.round(hd.bottom), ingTop: Math.round(ing.top), backHitsTitle: hit(back, r('#screen-emoliente .w-title')), cartHitsCustomer: hit(cart, cu), chipsOut: [...document.querySelectorAll('#em-order .em-chip')].some(c => c.getBoundingClientRect().bottom > bb.bottom), W: innerWidth, H: innerHeight };
+    })()`);
+    const ok = m.ingBottom <= m.H && m.ingRight <= m.W && m.bbTop >= m.hdBottom - 1 && m.cartTop >= m.bbBottom - 30 && m.cartBottom <= m.ingTop + 2 && m.cartW >= 200 && m.cuW >= 70 && !m.backHitsTitle && !m.cartHitsCustomer && !m.chipsOut;
+    check(`Diseño del carrito ${w}x${h}: todo visible sin encimarse`, ok, JSON.stringify(m));
+    if (w === 390) await shot('em-pedido-cel');
+    if (w === 360) await shot('em-pedido-cel360');
+  }
+  await ev(`(() => { stopCurrentLevel(); LevelSave.clear(1); })()`);
   await send('Emulation.clearDeviceMetricsOverride');
 
   // =====================================================================
@@ -612,6 +744,27 @@ try {
   check('Esc: partida vieja (palabras del aniversario) empieza de cero sin romperse', (await introShown()) && (await rowText(0)) === '');
   await clickSel('#btn-back');
   await sleep(800);
+
+  await ev(`(() => { Progress.complete(0); LevelSave.set(1, { served: 2, step: 99 }); Levels.show(); })()`);
+  await sleep(900);
+  await clickSel('.lv-node[data-level="1"] .lv-sticker');
+  await sleep(1200);
+  check('Esc: partida inválida del emoliente empieza de cero con la historia', (await active('#screen-emoliente')) && (await ev(`!document.querySelector('#em-story').classList.contains('hidden')`)));
+  await clickSel('#btn-back-emoliente');
+  await sleep(800);
+  check('Esc: con la historia abierta, el botón Niveles vuelve al mapa', await active('#screen-levels'));
+
+  // Serpentinas con el zoom del navegador por debajo de 100 % (laptop): no deben quedarse pegadas
+  for (const dpr of [0.8, 0.9, 1.25]) {
+    await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 657, deviceScaleFactor: dpr, mobile: false });
+    await sleep(300);
+    await ev(`(() => { Confetti.rain(1200); Confetti.burst(innerWidth / 2, innerHeight / 2, 120); })()`);
+    await sleep(1000);
+    const during = await confettiPixels();
+    await waitFor(`(() => { const c = document.querySelector('#confetti'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; })()`, 15000, 'serpentinas zoom ' + dpr);
+    check(`Esc: con zoom ${Math.round(dpr * 100)} % las serpentinas se borran del todo al terminar`, during > 0);
+  }
+  await send('Emulation.clearDeviceMetricsOverride');
 
   // Salir con "Niveles" justo cuando aparece el final no completa el nivel por su cuenta
   await ev(`LevelSave.set(0, { word: 4, history: [], row: 0, typing: '' })`);

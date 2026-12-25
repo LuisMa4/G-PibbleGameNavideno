@@ -39,13 +39,42 @@ const $ = (sel) => document.querySelector(sel);
 // TEMPORAL: en localhost los botones de prueba salen siempre (quitar la segunda condición para eliminarlo)
 const TEST_MODE =
   new URLSearchParams(location.search).has('prueba') || ['localhost', '127.0.0.1'].includes(location.hostname);
-const SKIPPABLE_SCREENS = ['#screen-wordle', '#screen-soon'];
+const SKIPPABLE_SCREENS = ['#screen-wordle', '#screen-emoliente', '#screen-soon'];
 const INTRO_SCREENS = ['#screen-gift', '#screen-intro', '#screen-title'];
 let introSkipped = false;
 // Pantallas donde se ve el perfil arriba a la derecha
-const PROFILE_SCREENS = ['#screen-levels', '#screen-wordle', '#screen-done', '#screen-soon'];
+const PROFILE_SCREENS = ['#screen-levels', '#screen-wordle', '#screen-emoliente', '#screen-done', '#screen-soon'];
 // Pantallas de juego: fondo celeste con piso de nieve y copos cayendo
-const WINTER_SCREENS = ['#screen-wordle', '#screen-finale', '#screen-soon'];
+const WINTER_SCREENS = ['#screen-wordle', '#screen-finale', '#screen-emoliente', '#screen-soon'];
+
+// =============================================
+//  NIVEL 2 — El emoliente de Pompompurin (Flan): servir 5 emolientes a los pibbles
+// =============================================
+// La historia que se cuenta al empezar (una pantalla por frase)
+const EMOLIENTE_STORY = [
+  'Este es Pompompurin, pero sus amigos le dicen Flan. Tiene un carrito de emolientes.',
+  'Pero hoy Flan se lastimó su manito y no puede servir solito.',
+  'Los pibbles tienen hambre y frío. Ayúdalo a servirles emolientes para que Flan pueda volver a casa a recibir la navidad con su flaquita.',
+];
+// Ingredientes, en el orden de los botones (color: el de su capa en el vaso)
+const EMOLIENTE_INGREDIENTS = [
+  { id: 'vaso', label: 'Vaso' },
+  { id: 'emoliente', label: 'Emoliente', color: '#8a4a1c' },
+  { id: 'linaza', label: 'Linaza', color: '#d9a25a' },
+  { id: 'sabila', label: 'Sábila', color: '#dff3c9' },
+  { id: 'alfalfa', label: 'Alfalfa', color: '#4e9a2e' },
+  { id: 'miel', label: 'Miel', color: '#f2b01e' },
+  { id: 'limon', label: 'Limón', color: '#e3ec4a' },
+];
+// Los 5 pibbles: qué piden (en orden, siempre empieza con el vaso) y cómo agradecen
+const EMOLIENTE_ORDERS = [
+  { pibble: 'img/navidad/n2.png', say: '¡Hola Flan! Un emoliente con miel, porfa', items: ['vaso', 'emoliente', 'miel'], thanks: '¡Gracias Flan! Está bien calientito' },
+  { pibble: 'img/navidad/n4.png', say: '¡Qué frío! Uno con linaza y limón', items: ['vaso', 'emoliente', 'linaza', 'limon'], thanks: '¡Gracias! Justo lo que necesitaba con este frío' },
+  { pibble: 'img/navidad/n6.png', say: 'Uno con sábila y miel, para mi garganta', items: ['vaso', 'emoliente', 'sabila', 'miel'], thanks: '¡Muchas gracias! Ya me siento mejor' },
+  { pibble: 'img/navidad/n3.png', say: '¡Yo quiero el especial! Alfalfa, linaza y limón', items: ['vaso', 'emoliente', 'alfalfa', 'linaza', 'limon'], thanks: '¡Gracias Flan! Feliz navidad' },
+  { pibble: 'img/navidad/n5.png', say: 'Uno con todo: sábila, alfalfa y miel', items: ['vaso', 'emoliente', 'sabila', 'alfalfa', 'miel'], thanks: '¡Gracias! Ya puedes ir a casa con tu flaquita' },
+];
+const EMOLIENTE_END = '¡Gracias por ayudarme! Ya puedo volver a casa a pasar la navidad con mi flaquita';
 
 // Fotos para el avatar (completas, en vertical 3:4)
 // "pos" ajusta qué parte de la foto se ve si el marco la recorta
@@ -114,8 +143,15 @@ const Snow = (() => {
     };
   }
 
+  function clearAll() {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
   function loop() {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    clearAll();
     for (const f of flakes) {
       f.sway += f.swaySpeed;
       f.x += Math.sin(f.sway) * 0.5;
@@ -149,7 +185,7 @@ const Snow = (() => {
       running = false;
       canvas.classList.remove('on');
       cancelAnimationFrame(rafId);
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      clearAll();
     },
   };
 })();
@@ -245,9 +281,20 @@ const Confetti = (() => {
     ctx.restore();
   }
 
+  // Borra el lienzo entero. Con el zoom del navegador por debajo de 100 % (devicePixelRatio < 1),
+  // clearRect con la escala puesta solo borraba una parte y las serpentinas se quedaban pegadas abajo y a un lado.
+  function clearAll() {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
   function loop() {
     const H = window.innerHeight;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Si cambió el zoom sin evento resize, ajustar el lienzo
+    if (canvas.width !== Math.floor(window.innerWidth * devicePixelRatio)) resize();
+    clearAll();
     if (performance.now() < rainUntil) {
       for (let i = 0; i < 3; i++) spawn({ streamerRatio: 0.35 });
     }
@@ -266,7 +313,7 @@ const Confetti = (() => {
       requestAnimationFrame(loop);
     } else {
       running = false;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      clearAll();
     }
   }
 
@@ -281,6 +328,7 @@ const Confetti = (() => {
     stop() {
       rainUntil = 0;
       particles = [];
+      clearAll();
     },
     rain(ms) {
       rainUntil = performance.now() + ms;
@@ -675,8 +723,18 @@ const LEVELS = [
     doneTitle: '¡Encontraste tu primer regalo!',
     doneSub: 'Les enseñaste a los pibbles las 5 cosas más importantes de la navidad',
   },
-  // Próximos juegos (sin "play" todavía: muestran "Este regalo todavía se está envolviendo")
-  { name: 'El emoliente de Pompompurin' },
+  {
+    name: 'El emoliente de Pompompurin',
+    screen: '#screen-emoliente',
+    play: () => Emoliente.start(),
+    stop: () => Emoliente.stop(),
+    // "Saltar nivel" aquí sirve el pedido del pibble actual
+    skip: () => Emoliente.skip(),
+    sidePibbles: false,
+    doneTitle: '¡Encontraste tu segundo regalo!',
+    doneSub: 'Ayudaste a Flan a servir 5 emolientes y llegó a casa para pasar la navidad con su flaquita',
+  },
+  // Próximo juego (sin "play" todavía: muestra "Este regalo todavía se está envolviendo")
   { name: 'Plunke reparte regalos' },
 ];
 
@@ -853,7 +911,8 @@ const Levels = (() => {
       showScreen('#screen-soon');
       return;
     }
-    document.body.classList.add('show-pibbles');
+    // Los pibbles de los costados no salen donde los pibbles son personajes (clientes de Flan)
+    document.body.classList.toggle('show-pibbles', level.sidePibbles !== false);
     showScreen(level.screen);
     level.play();
   }
@@ -1421,6 +1480,332 @@ const Revive = (() => {
   };
 })();
 
+
+// =============================================
+//  NIVEL 2 — El emoliente de Pompompurin (Flan)
+// =============================================
+// Íconos de los ingredientes (SVG 40×40)
+const EM_ICONS = (() => {
+  const bottle = (c) =>
+    `<rect x="15" y="4" width="10" height="7" rx="2" fill="#8a6a3a"/><path d="M14 11h12v4l4 5v14a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V20l4-5z" fill="#ffffff" stroke="#5d6b78" stroke-width="2"/><path d="M11 22h18v12a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2z" fill="${c}"/>`;
+  return {
+    vaso: `<path d="M9 8h22l-3 28H12z" fill="#eef6fc" stroke="#5d6b78" stroke-width="2.4" stroke-linejoin="round"/><path d="M7 8h26" stroke="#5d6b78" stroke-width="3" stroke-linecap="round"/>`,
+    emoliente: `<path d="M14 9c-2-3 2-4 0-7M20 9c-2-3 2-4 0-7M26 9c-2-3 2-4 0-7" fill="none" stroke="#9aa9b7" stroke-width="1.8" stroke-linecap="round"/><rect x="7" y="13" width="26" height="22" rx="5" fill="#a7b4c1" stroke="#5d6b78" stroke-width="2"/><ellipse cx="20" cy="13" rx="13" ry="3.5" fill="#8a4a1c" stroke="#5d6b78" stroke-width="2"/><path d="M7 19H3M33 19h4" stroke="#5d6b78" stroke-width="3" stroke-linecap="round"/>`,
+    linaza: bottle('#d9a25a'),
+    alfalfa: bottle('#4e9a2e'),
+    sabila: `<path d="M20 37C10 28 9 14 14 3c4 9 9 21 6 34z" fill="#5fae3e" stroke="#2f6b1f" stroke-width="2"/><path d="M20 37c10-9 11-23 6-34-4 9-9 21-6 34z" fill="#78c455" stroke="#2f6b1f" stroke-width="2"/><path d="M15 12c1 7 3 14 5 21M25 12c-1 7-3 14-5 21" stroke="#dff3c9" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    miel: `<rect x="10" y="6" width="20" height="7" rx="2" fill="#c98a1a" stroke="#8a5a10" stroke-width="2"/><path d="M9 13h22v19a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="#f2b01e" stroke="#8a5a10" stroke-width="2"/><rect x="13" y="19" width="14" height="9" rx="2" fill="#fff4cf"/>`,
+    limon: `<ellipse cx="20" cy="22" rx="14" ry="11" fill="#e3ec4a" stroke="#9aa320" stroke-width="2" transform="rotate(-20 20 22)"/><path d="M28 10c3-5 8-5 9-4-2 4-5 6-9 4z" fill="#5fae3e" stroke="#2f6b1f" stroke-width="1.5"/>`,
+  };
+})();
+
+const Emoliente = (() => {
+  const SAVE_ID = 1; // índice en LEVELS
+  const ING = Object.fromEntries(EMOLIENTE_INGREDIENTS.map((x) => [x.id, x]));
+  const toastEl = $('#em-toast');
+  const bubble = $('#em-bubble');
+  const sayEl = $('#em-say');
+  const orderEl = $('#em-order');
+  const endBtn = $('#em-end-btn');
+  const customer = $('#em-customer');
+  const customerImg = $('#em-customer-img');
+  const cart = $('#em-cart');
+  const cup = $('#em-cup');
+  const cupLayers = $('#em-cup-layers');
+  const buttons = $('#em-ingredients');
+  const story = $('#em-story');
+  const storyText = $('#em-story-text');
+  const storyNext = $('#em-story-next');
+  let served = 0;
+  let step = 0;
+  let storyIdx = 0;
+  let active = false;
+  let locked = false;
+  let session = 0;
+  let toastTimer;
+
+  const order = () => EMOLIENTE_ORDERS[served];
+  const persist = (state) => LevelSave.set(SAVE_ID, state || { served, step });
+
+  function toast(msg, ms = 1600) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
+
+  function restartAnim(el, cls) {
+    el.classList.remove(cls);
+    void el.getBoundingClientRect();
+    el.classList.add(cls);
+  }
+
+  const icon = (id, cls = '') => `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true">${EM_ICONS[id]}</svg>`;
+
+  // Botones de ingredientes (con su número para usar el teclado)
+  EMOLIENTE_INGREDIENTS.forEach((ing, i) => {
+    const b = document.createElement('button');
+    b.className = 'em-ing';
+    b.dataset.ing = ing.id;
+    b.innerHTML = `<span class="em-key">${i + 1}</span>${icon(ing.id, 'em-ing-icon')}<span class="em-ing-label">${ing.label}</span>`;
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.addEventListener('click', () => choose(ing.id));
+    buttons.appendChild(b);
+  });
+
+  function renderProgress() {
+    const n = EMOLIENTE_ORDERS.length;
+    $('#em-count').textContent = served >= n ? '¡Todos atendidos!' : `Pibble ${served + 1} de ${n}`;
+    const p = $('#em-progress');
+    p.innerHTML = '';
+    EMOLIENTE_ORDERS.forEach((_, i) => {
+      const d = document.createElement('span');
+      if (i < served) d.classList.add('won');
+      if (i === served) d.classList.add('current');
+      p.appendChild(d);
+    });
+  }
+
+  // El pedido: lo que dice el pibble y los ingredientes en orden (se van marcando)
+  function renderOrder() {
+    const o = order();
+    bubble.classList.remove('thanks', 'from-flan', 'hide');
+    endBtn.classList.add('hidden');
+    sayEl.textContent = o.say;
+    orderEl.innerHTML = o.items
+      .map((id, i) => {
+        const cls = i < step ? 'done' : i === step ? 'next' : '';
+        return `<span class="em-chip ${cls}" data-i="${i}"><span class="em-chip-n">${i + 1}</span>${icon(id, 'em-chip-icon')}<span>${ING[id].label}</span></span>`;
+      })
+      .join('');
+  }
+
+  // El vaso: aparece con el primer paso y se llena por capas
+  function renderCup() {
+    const o = order();
+    cup.classList.toggle('hidden', step === 0);
+    cup.classList.toggle('hot', o.items.slice(1, step).includes('emoliente'));
+    const liquids = o.items.slice(1);
+    const h = 35 / liquids.length;
+    cupLayers.innerHTML = o.items
+      .slice(1, step)
+      .map((id, i) => `<rect class="em-layer" x="44" y="${(172 - (i + 1) * h).toFixed(2)}" width="46" height="${(h + 0.6).toFixed(2)}" fill="${ING[id].color}" />`)
+      .join('');
+  }
+
+  function showCustomer(arrive) {
+    customer.className = 'em-customer';
+    customerImg.src = order().pibble;
+    if (arrive) restartAnim(customer, 'arrive');
+  }
+
+  function choose(id) {
+    if (!active || locked) return;
+    const o = order();
+    const btn = buttons.querySelector(`[data-ing="${id}"]`);
+    if (id !== o.items[step]) {
+      restartAnim(btn, 'wrong');
+      toast(step === 0 ? 'Primero el vaso' : 'Ups, ese no va ahora');
+      const next = orderEl.querySelector('.em-chip.next');
+      if (next) restartAnim(next, 'nudge');
+      return;
+    }
+    restartAnim(btn, 'pop');
+    step++;
+    renderOrder();
+    renderCup();
+    if (step >= o.items.length) completeOrder();
+    else persist();
+  }
+
+  // Pedido listo: el vaso va solo hacia el pibble, agradece y se va
+  async function completeOrder() {
+    locked = true;
+    const s = session;
+    const o = order();
+    // Se guarda antes de las animaciones, por si sale a mitad
+    persist({ served: served + 1, step: 0 });
+    await sleep(450);
+    if (s !== session) return;
+    const svg = cart.querySelector('svg').getBoundingClientRect();
+    const scale = svg.width / 340;
+    const c = cup.getBoundingClientRect();
+    const t = customerImg.getBoundingClientRect();
+    const dx = (t.left + t.width * 0.6 - (c.left + c.width / 2)) / scale;
+    const dy = (t.top + t.height * 0.55 - (c.top + c.height / 2)) / scale;
+    cup.style.setProperty('--dx', dx + 'px');
+    cup.style.setProperty('--dy', dy + 'px');
+    cup.classList.add('delivering');
+    await sleep(750);
+    if (s !== session) return;
+    cup.classList.remove('delivering');
+    cup.classList.add('hidden');
+    restartAnim(customer, 'happy');
+    bubble.classList.add('thanks');
+    sayEl.textContent = o.thanks;
+    orderEl.innerHTML = '';
+    Confetti.burst(t.left + t.width / 2, t.top + t.height / 3, 50);
+    await sleep(2000);
+    if (s !== session) return;
+    customer.classList.add('leave');
+    bubble.classList.add('hide');
+    await sleep(650);
+    if (s !== session) return;
+    served++;
+    step = 0;
+    if (served >= EMOLIENTE_ORDERS.length) {
+      ending();
+      return;
+    }
+    nextCustomer(true);
+  }
+
+  function nextCustomer(arrive) {
+    renderProgress();
+    renderOrder();
+    renderCup();
+    showCustomer(arrive);
+    locked = false;
+  }
+
+  // Los 5 atendidos: Flan agradece y se va a su casa con el carrito
+  function ending() {
+    active = false;
+    locked = true;
+    renderProgress();
+    customer.className = 'em-customer gone';
+    cup.classList.add('hidden');
+    bubble.classList.remove('thanks', 'hide');
+    bubble.classList.add('from-flan');
+    sayEl.textContent = EMOLIENTE_END;
+    orderEl.innerHTML = '';
+    endBtn.classList.remove('hidden');
+    buttons.classList.add('off');
+    Confetti.rain(2500);
+    setTimeout(() => endBtn.focus({ preventScroll: true }), 400);
+  }
+
+  endBtn.addEventListener('click', async (e) => {
+    e.currentTarget.blur();
+    if (endBtn.disabled) return;
+    endBtn.disabled = true;
+    const s = session;
+    bubble.classList.add('hide');
+    cart.className = 'em-cart rolling-out';
+    await sleep(1800);
+    if (s !== session) return;
+    levelComplete(SAVE_ID);
+  });
+
+  // Historia de Flan
+  function renderStory() {
+    storyText.textContent = EMOLIENTE_STORY[storyIdx];
+    restartAnim(storyText, 'entering');
+    const last = storyIdx === EMOLIENTE_STORY.length - 1;
+    storyNext.textContent = last ? '¡Ayudemos a Flan!' : 'Siguiente';
+    story.classList.toggle('hurt', storyIdx === 1);
+    $('#em-story-dots').innerHTML = EMOLIENTE_STORY.map((_, i) => `<span class="${i < storyIdx ? 'won' : i === storyIdx ? 'current' : ''}"></span>`).join('');
+  }
+  storyNext.addEventListener('click', () => {
+    if (story.classList.contains('hidden')) return;
+    if (storyIdx < EMOLIENTE_STORY.length - 1) {
+      storyIdx++;
+      renderStory();
+      return;
+    }
+    closeStory();
+  });
+  function closeStory() {
+    story.classList.add('hidden');
+    storyNext.blur();
+    begin(true);
+  }
+
+  // Empieza a jugar: llega el carrito y el primer pibble
+  function begin(arrive) {
+    active = true;
+    cart.className = 'em-cart';
+    if (arrive) restartAnim(cart, 'rolling-in');
+    nextCustomer(arrive);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!active || locked || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!/^[1-9]$/.test(e.key)) return;
+    const ing = EMOLIENTE_INGREDIENTS[Number(e.key) - 1];
+    if (!ing) return;
+    e.preventDefault();
+    choose(ing.id);
+  });
+
+  function isValidSave(s) {
+    if (!s || !Number.isInteger(s.served) || s.served < 0 || s.served > EMOLIENTE_ORDERS.length) return false;
+    if (s.served === EMOLIENTE_ORDERS.length) return s.step === 0;
+    return Number.isInteger(s.step) && s.step >= 0 && s.step < EMOLIENTE_ORDERS[s.served].items.length;
+  }
+
+  return {
+    start() {
+      session++;
+      active = false;
+      locked = false;
+      endBtn.disabled = false;
+      buttons.classList.remove('off');
+      toastEl.classList.remove('show');
+      story.classList.add('hidden');
+      cart.className = 'em-cart';
+      cup.classList.remove('delivering');
+      let saved = LevelSave.get(SAVE_ID);
+      if (saved && !isValidSave(saved)) {
+        LevelSave.clear(SAVE_ID);
+        saved = null;
+      }
+      if (saved) {
+        served = saved.served;
+        step = saved.step;
+        if (served >= EMOLIENTE_ORDERS.length) {
+          ending();
+          return;
+        }
+        begin(false);
+        return;
+      }
+      // Partida nueva: primero la historia de Flan
+      served = 0;
+      step = 0;
+      renderProgress();
+      renderOrder();
+      renderCup();
+      showCustomer(false);
+      customer.classList.add('gone');
+      bubble.classList.add('hide');
+      storyIdx = 0;
+      renderStory();
+      story.classList.remove('hidden');
+      setTimeout(() => {
+        if (!story.classList.contains('hidden')) storyNext.focus({ preventScroll: true });
+      }, 600);
+    },
+    stop() {
+      session++;
+      active = false;
+      locked = true;
+      toastEl.classList.remove('show');
+    },
+    // Modo de prueba: sirve el pedido actual de golpe
+    skip() {
+      if (!story.classList.contains('hidden')) {
+        story.classList.add('hidden');
+        begin(false);
+      }
+      if (!active || locked) return;
+      step = order().items.length;
+      renderOrder();
+      renderCup();
+      completeOrder();
+    },
+  };
+})();
 
 // =============================================
 //  Nivel 1, final: "¡Arriba, lo lograste!" y se soba la pancita del pibble (sin tiempo)

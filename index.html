@@ -10,6 +10,30 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Flan (Pompompurin) dibujado en SVG; se usa en el carrito y en la historia -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="flan-sym" viewBox="0 0 120 110">
+      <ellipse cx="18" cy="62" rx="12" ry="24" fill="#a9692f" stroke="#6b3e1f" stroke-width="2.5" transform="rotate(14 18 62)" />
+      <ellipse cx="102" cy="62" rx="12" ry="24" fill="#a9692f" stroke="#6b3e1f" stroke-width="2.5" transform="rotate(-14 102 62)" />
+      <ellipse cx="60" cy="60" rx="42" ry="37" fill="#ffe08a" stroke="#8a5a2b" stroke-width="3" />
+      <ellipse cx="60" cy="25" rx="30" ry="9" fill="#6b3e1f" />
+      <rect x="57" y="10" width="6" height="8" rx="3" fill="#6b3e1f" />
+      <g class="flan-eyes">
+        <circle cx="45" cy="58" r="4.2" fill="#3a2414" /><circle cx="75" cy="58" r="4.2" fill="#3a2414" />
+        <circle cx="46.4" cy="56.6" r="1.3" fill="#ffffff" /><circle cx="76.4" cy="56.6" r="1.3" fill="#ffffff" />
+      </g>
+      <ellipse cx="35" cy="70" rx="7" ry="4" fill="#ff9aa2" opacity="0.6" />
+      <ellipse cx="85" cy="70" rx="7" ry="4" fill="#ff9aa2" opacity="0.6" />
+      <ellipse cx="60" cy="67" rx="5" ry="3.6" fill="#3a2414" />
+      <path d="M54 73q3 3 6 0q3 3 6 0" fill="none" stroke="#3a2414" stroke-width="2" stroke-linecap="round" />
+      <ellipse cx="38" cy="102" rx="12" ry="8" fill="#ffe08a" stroke="#8a5a2b" stroke-width="2.5" />
+      <!-- Manito lastimada con su venda -->
+      <ellipse cx="82" cy="102" rx="12" ry="8" fill="#ffe08a" stroke="#8a5a2b" stroke-width="2.5" />
+      <rect x="72" y="96" width="20" height="10" rx="4" fill="#ffffff" stroke="#9aa9b7" stroke-width="1.5" />
+      <path d="M78 96v10M86 96v10" stroke="#c9d6e2" stroke-width="1.5" />
+    </symbol>
+  </svg>
+
   <!-- Pibbles navideños subiendo por los costados -->
   <div id="hearts-bg" aria-hidden="true"></div>
 
@@ -170,6 +194,103 @@
       <img src="img/pibble-revive.png" alt="" draggable="false">
     </div>
     <div class="tap-progress finale-progress"><div id="finale-bar" class="tap-bar"></div></div>
+  </section>
+
+  <!-- PANTALLA 5f: El emoliente de Pompompurin (nivel 2) -->
+  <section id="screen-emoliente" class="screen">
+    <button id="btn-back-emoliente" class="btn-back" aria-label="Volver a los niveles">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      Niveles
+    </button>
+    <header class="w-header">
+      <h2 class="w-title em-title">El emoliente de Pompompurin</h2>
+      <p id="em-count" class="w-level">Pibble 1 de 5</p>
+      <div id="em-progress" class="w-progress"></div>
+    </header>
+
+    <!-- Lo que pide el pibble (o lo que dice Flan al final) -->
+    <div id="em-bubble" class="em-bubble">
+      <p id="em-say" class="em-say"></p>
+      <div id="em-order" class="em-order"></div>
+      <button id="em-end-btn" class="btn em-end-btn hidden">¡Feliz navidad, Flan!</button>
+    </div>
+
+    <div id="em-stage" class="em-stage">
+      <div id="em-customer" class="em-customer"><img id="em-customer-img" alt="" draggable="false"></div>
+      <div id="em-cart" class="em-cart">
+        <svg class="em-cart-svg" viewBox="0 0 340 300" aria-hidden="true">
+          <defs>
+            <pattern id="em-stripes" width="28" height="10" patternUnits="userSpaceOnUse">
+              <rect width="14" height="10" fill="#1d2b53" /><rect x="14" width="14" height="10" fill="#ffffff" />
+            </pattern>
+            <clipPath id="em-cup-clip"><path d="M50.5 137L55 172h24l4.5-35z" /></clipPath>
+          </defs>
+          <ellipse cx="165" cy="293" rx="150" ry="7" fill="rgba(23, 50, 77, 0.18)" />
+          <!-- Letrero -->
+          <rect x="92" y="2" width="136" height="30" rx="5" fill="#fffaf0" stroke="#b8763a" stroke-width="4" />
+          <text x="160" y="23" text-anchor="middle" class="em-sign-text">Emolientes Flan</text>
+          <path d="M120 32v6M200 32v6" stroke="#b8763a" stroke-width="4" />
+          <!-- Postes y vidrio -->
+          <rect x="43" y="70" width="234" height="106" fill="rgba(255, 255, 255, 0.35)" />
+          <rect x="34" y="62" width="9" height="114" fill="#ffffff" stroke="#c9d6e2" stroke-width="2" />
+          <rect x="277" y="62" width="9" height="114" fill="#ffffff" stroke="#c9d6e2" stroke-width="2" />
+          <!-- Flan detrás del mostrador -->
+          <use href="#flan-sym" x="96" y="66" width="120" height="110" />
+          <!-- Olla de emoliente con vapor -->
+          <g class="em-pot">
+            <path class="em-steam" d="M222 118c-6-8 6-12 0-22" />
+            <path class="em-steam s2" d="M236 116c-6-8 6-12 0-22" />
+            <path class="em-steam s3" d="M250 118c-6-8 6-12 0-22" />
+            <rect x="210" y="128" width="54" height="46" rx="8" fill="#a7b4c1" stroke="#5d6b78" stroke-width="3" />
+            <ellipse cx="237" cy="128" rx="29" ry="6" fill="#7a3f17" stroke="#5d6b78" stroke-width="3" />
+            <path d="M210 140h-7M264 140h7" stroke="#5d6b78" stroke-width="4" stroke-linecap="round" />
+            <rect x="222" y="148" width="30" height="12" rx="3" fill="#fffaf0" />
+            <text x="237" y="157.5" text-anchor="middle" class="em-pot-text">CALIENTITO</text>
+          </g>
+          <!-- Toldo a rayas con borde ondulado -->
+          <path d="M26 52Q160 30 294 52L300 70H20z" fill="url(#em-stripes)" stroke="#1d2b53" stroke-width="3" stroke-linejoin="round" />
+          <path d="M20 70 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0 a10 10 0 0 0 20 0" fill="url(#em-stripes)" stroke="#1d2b53" stroke-width="2.5" />
+          <!-- Mostrador y cuerpo del carrito -->
+          <rect x="14" y="174" width="296" height="12" rx="4" fill="#f5ead2" stroke="#b89b6a" stroke-width="2" />
+          <rect x="22" y="186" width="280" height="82" rx="6" fill="#1d2b53" />
+          <path d="M32 198 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0 q6 9 12 0" fill="none" stroke="#ffffff" stroke-width="2" />
+          <rect x="206" y="210" width="54" height="46" rx="4" fill="none" stroke="#ffffff" stroke-width="2" />
+          <circle cx="250" cy="233" r="2.5" fill="#ffffff" />
+          <!-- Manijas -->
+          <path d="M302 196l34-8M302 214l34-8" stroke="#f5ead2" stroke-width="7" stroke-linecap="round" />
+          <!-- Rueda de madera -->
+          <g class="em-wheel">
+            <circle cx="92" cy="250" r="43" fill="rgba(241, 226, 192, 0.15)" stroke="#f1e2c0" stroke-width="7" />
+            <circle cx="92" cy="250" r="37" fill="none" stroke="#c9a66b" stroke-width="2" />
+            <g stroke="#f1e2c0" stroke-width="4" stroke-linecap="round"><line x1="92" y1="250" x2="132.0" y2="250.0" /><line x1="92" y1="250" x2="126.6" y2="270.0" /><line x1="92" y1="250" x2="112.0" y2="284.6" /><line x1="92" y1="250" x2="92.0" y2="290.0" /><line x1="92" y1="250" x2="72.0" y2="284.6" /><line x1="92" y1="250" x2="57.4" y2="270.0" /><line x1="92" y1="250" x2="52.0" y2="250.0" /><line x1="92" y1="250" x2="57.4" y2="230.0" /><line x1="92" y1="250" x2="72.0" y2="215.4" /><line x1="92" y1="250" x2="92.0" y2="210.0" /><line x1="92" y1="250" x2="112.0" y2="215.4" /><line x1="92" y1="250" x2="126.6" y2="230.0" /></g>
+            <circle cx="92" cy="250" r="8" fill="#c9a66b" stroke="#8a6a3a" stroke-width="3" />
+          </g>
+          <!-- El vaso que se va armando -->
+          <g id="em-cup" class="em-cup hidden">
+            <g class="em-cup-steam">
+              <path class="em-steam" d="M60 128c-4-6 4-9 0-16" />
+              <path class="em-steam s2" d="M74 128c-4-6 4-9 0-16" />
+            </g>
+            <g clip-path="url(#em-cup-clip)"><g id="em-cup-layers"></g></g>
+            <path d="M48 134l5 40h28l5-40z" fill="rgba(255, 255, 255, 0.35)" stroke="#5d6b78" stroke-width="3" stroke-linejoin="round" />
+            <path d="M46 134h42" stroke="#5d6b78" stroke-width="4" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div id="em-ingredients" class="em-ingredients" role="group" aria-label="Ingredientes"></div>
+    <div id="em-toast" class="toast"></div>
+
+    <!-- La historia de Flan, al empezar una partida nueva -->
+    <div id="em-story" class="w-intro em-story hidden">
+      <div class="w-intro-card">
+        <svg class="em-story-flan" viewBox="0 0 120 110" aria-hidden="true"><use href="#flan-sym" /></svg>
+        <p id="em-story-text" class="w-intro-text em-story-text"></p>
+        <div id="em-story-dots" class="w-progress"></div>
+        <button id="em-story-next" class="btn">Siguiente</button>
+      </div>
+    </div>
   </section>
 
   <!-- PANTALLA 6: Nivel completado -->
