@@ -106,6 +106,7 @@ const winter = () => ev(`document.body.classList.contains('winter') && Snow.runn
 const introShown = () => ev(`!document.querySelector('#w-intro').classList.contains('hidden')`);
 const confettiPixels = () => ev(`(() => { const c = document.querySelector('#confetti'); const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for (let i=3;i<d.length;i+=4) if (d[i]) n++; return n; })()`);
 const snowPixels = () => ev(`(() => { const c = document.querySelector('#snow'); const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n=0; for (let i=3;i<d.length;i+=4) if (d[i]) n++; return n; })()`);
+const spState = () => ev(`Splunke._test.state()`);
 const WRONG7 = ['ZZZZZZZ', 'MMMMMMM', 'TTTTTTT', 'UUUUUUU', 'QQQQQQQ', 'WWWWWWW'];
 
 async function submitAndWait(r) {
@@ -221,7 +222,7 @@ try {
   const nodeClass = (i) => ev(`document.querySelector('.lv-node[data-level="${i}"]').className`);
   const nodeName = (i) => ev(`document.querySelector('.lv-node[data-level="${i}"] .lv-name').textContent`);
   check('Hay 3 niveles', (await ev(`document.querySelectorAll('.lv-node').length`)) === 3);
-  check('Nombres de los niveles', (await nodeName(0)) === 'La pibble palabra navideña' && (await nodeName(1)) === 'El emoliente de Pompompurin' && (await nodeName(2)) === 'Plunke reparte regalos');
+  check('Nombres de los niveles', (await nodeName(0)) === 'La pibble palabra navideña' && (await nodeName(1)) === 'El emoliente de Pompompurin' && (await nodeName(2)) === 'Super Splunke reparte regalos');
   check('Nivel 1 disponible', (await nodeClass(0)).includes('current'));
   check('Nivel 2 bloqueado con candado', (await nodeClass(1)).includes('locked') && (await ev(`!!document.querySelector('.lv-node[data-level="1"] .lv-lock')`)));
   check('Contador 0 de 3', (await ev(`document.querySelector('#lv-count').textContent`)) === '0 de 3 completados');
@@ -475,7 +476,8 @@ try {
   check('Fondo celeste con nieve en el nivel 2', await winter());
   check('Sin pibbles en los costados (los pibbles son los clientes)', (await pibbleOpacity()) === '0');
   check('Primera vez: aparece la historia de Flan', await ev(`!document.querySelector('#em-story').classList.contains('hidden')`));
-  check('Historia: Pompompurin, al que le dicen Flan', (await ev(`document.querySelector('#em-story-text').textContent`)).includes('le dicen Flan'));
+  check('Historia: Pompompurin, al que le dicen perrito Flan', (await ev(`document.querySelector('#em-story-text').textContent`)).includes('le dicen perrito Flan'));
+  check('Historia: sale la foto del perrito Flan lastimado', await ev(`(() => { const i = document.querySelector('#em-story .em-story-flan'); return i.complete && i.naturalWidth > 0 && i.getAttribute('src') === 'img/flan/flan-herido.png'; })()`));
   await sleep(600);
   await shot('em-historia-pc');
   await key('1');
@@ -485,11 +487,13 @@ try {
   check('Historia 2: se lastimó su manito', (await ev(`document.querySelector('#em-story-text').textContent`)).includes('manito'));
   await key('Enter');
   await sleep(300);
-  check('Historia 3: volver a casa con su flaquita', (await ev(`document.querySelector('#em-story-text').textContent`)).includes('flaquita') && (await ev(`document.querySelector('#em-story-next').textContent`)) === '¡Ayudemos a Flan!');
+  check('Historia 3: volver a casa con su flaquita', (await ev(`document.querySelector('#em-story-text').textContent`)).includes('flaquita') && (await ev(`document.querySelector('#em-story-next').textContent`)) === '¡Ayudemos al perrito Flan!');
   await clickSel('#em-story-next');
   await sleep(1400);
   check('Al cerrar la historia llega el carrito y el primer pibble', (await ev(`document.querySelector('#em-story').classList.contains('hidden')`)) && (await emCount()) === 'Pibble 1 de 5');
-  check('El carrito tiene toldo, rueda, olla y a Flan', await ev(`!!document.querySelector('#em-cart .em-wheel') && !!document.querySelector('#em-cart .em-pot') && !!document.querySelector('#em-cart use[href="#flan-sym"]')`));
+  check('El carrito tiene toldo, rueda, olla y al perrito Flan lastimado', await ev(`!!document.querySelector('#em-cart .em-wheel') && !!document.querySelector('#em-cart .em-pot') && document.querySelector('#em-flan').getAttribute('href') === 'img/flan/flan-herido.png'`));
+  check('El letrero dice Emolientes Perrito Flan', (await ev(`document.querySelector('.em-sign-text').textContent`)) === 'Emolientes Perrito Flan');
+  check('Los pibbles le dicen perrito Flan', (await emSay()).includes('perrito Flan'));
   check('El pibble cliente carga', await ev(`(() => { const i = document.querySelector('#em-customer-img'); return i.complete && i.naturalWidth > 0 && i.src.includes('img/navidad/'); })()`));
   check('Pedido 1: lo que dice el pibble', (await emSay()) === ORDERS[0].say);
   check('Pedido 1: ingredientes en orden, empezando por el vaso', (await emChips()) === '>' + '-'.repeat(ORDERS[0].items.length - 1) && (await ev(`document.querySelector('#em-order .em-chip').textContent.includes('Vaso')`)));
@@ -544,6 +548,8 @@ try {
   await sleep(900);
   await serve(4);
   await waitFor(`!document.querySelector('#em-end-btn').classList.contains('hidden')`, 6000, 'final de Flan');
+  check('Al ganar, el perrito Flan sale feliz (foto del peluche)', (await ev(`document.querySelector('#em-flan').getAttribute('href')`)) === 'img/flan/flan-feliz.png' && (await ev(`!document.querySelector('#em-flan-happy').classList.contains('hidden') && document.querySelector('#em-flan-happy').naturalWidth > 0`)));
+  check('El botón final dice perrito Flan', (await ev(`document.querySelector('#em-end-btn').textContent`)) === '¡Feliz navidad, perrito Flan!');
   check('Al atender a los 5, Flan agradece', (await emSay()) === '¡Gracias por ayudarme! Ya puedo volver a casa a pasar la navidad con mi flaquita' && (await ev(`document.querySelector('#em-bubble').classList.contains('from-flan')`)));
   check('Los 5 puntos de progreso completos', (await ev(`document.querySelectorAll('#em-progress span.won').length`)) === 5 && (await emCount()) === '¡Todos atendidos!');
   await sleep(1200);
@@ -566,11 +572,12 @@ try {
   check('Nivel 3 se desbloquea', (await nodeClass(2)).includes('current') && (await ev(`document.querySelector('#lv-count').textContent`)) === '2 de 3 completados');
   await clickSel('.lv-node[data-level="2"] .lv-sticker');
   await sleep(1000);
-  check('Nivel 3 (Plunke) todavía se está envolviendo', (await active('#screen-soon')) && (await ev(`document.querySelector('#soon-title').textContent`)) === 'Nivel 3');
-  check('"Pronto" con fondo celeste y nieve', await winter());
-  await shot('pronto-pc');
-  await clickSel('#btn-soon-back');
+  check('Nivel 3 abre el juego de Super Splunke', await active('#screen-splunke'));
+  check('Nivel 3 con fondo celeste y nieve', await winter());
+  check('Nivel 3: primera vez sale la historia de Super Splunke', await ev(`!document.querySelector('#sp-story').classList.contains('hidden') && document.querySelector('#sp-story-text').textContent.includes('Super Splunke')`));
+  await clickSel('#btn-back-splunke');
   await sleep(900);
+  check('Niveles desde la historia vuelve al mapa', (await active('#screen-levels')) && (await nodeClass(2)).includes('current'));
 
   // ---------- El progreso se guarda al recargar ----------
   await send('Page.reload');
@@ -592,6 +599,192 @@ try {
   await ev(`Levels.show()`);
   await sleep(800);
   check('Con ?reset se vuelve a bloquear', (await nodeClass(1)).includes('locked'));
+
+
+  // ---------- Nivel 3: Super Splunke reparte regalos ----------
+  await freshWithProfile();
+  await ev(`localStorage.setItem('pibblenavidad-progreso', '[0,1]')`);
+  await send('Page.reload');
+  await waitFor(`typeof Levels !== 'undefined'`);
+  await sleep(1000);
+  await ev(`Levels.show()`);
+  await sleep(900);
+  await clickSel('.lv-node[data-level="2"] .lv-sticker');
+  await sleep(1300);
+  check('N3: abre con la historia', await ev(`!document.querySelector('#sp-story').classList.contains('hidden')`));
+  check('N3: carga el dibujo de Super Splunke', await ev(`(() => { const i = document.querySelector('#sp-story-img'); return i.complete && i.naturalWidth > 0 && i.getAttribute('src') === 'img/splunke/splunke.png'; })()`));
+  check('N3: sin pibbles en los costados', (await pibbleOpacity()) === '0');
+  check('N3: 5 vidas', (await ev(`document.querySelectorAll('#sp-lives .sp-heart:not(.lost)').length`)) === 5);
+  await key(' ');
+  check('N3: espacio con la historia abierta no hace volar', (await spState()).mode === 'idle');
+  await shot('sp-historia-pc');
+  await clickSel('#sp-story-next');
+  await sleep(300);
+  await key('Enter');
+  await sleep(300);
+  check('N3: historia 3 explica cómo volar', (await ev(`document.querySelector('#sp-story-text').textContent`)).includes('espacio') && (await ev(`document.querySelector('#sp-story-next').textContent`)) === '¡A volar!');
+  await clickSel('#sp-story-next');
+  await sleep(500);
+  check('N3: espera el primer toque ("Toca para volar")', (await spState()).mode === 'ready' && (await ev(`!document.querySelector('#sp-hint').classList.contains('hidden')`)));
+  const y0 = (await spState()).y;
+  await sleep(800);
+  check('N3: antes de tocar no se cae', Math.abs((await spState()).y - y0) < 40 && (await spState()).mode === 'ready');
+  await clickSel('#sp-stage');
+  await sleep(60);
+  let st3 = await spState();
+  check('N3: al tocar empieza y sube', st3.mode === 'play' && st3.vy < 0 && (await ev(`document.querySelector('#sp-hint').classList.contains('hidden')`)));
+  await sleep(900);
+  check('N3: la gravedad lo baja', (await spState()).y > st3.y);
+  await key(' ');
+  await sleep(40);
+  check('N3: espacio también lo hace volar', (await spState()).vy < 0);
+  await sleep(1500);
+  check('N3: el piso no hace daño', (await spState()).lives === 5);
+  await sleep(2200);
+  check('N3: salen obstáculos', (await spState()).obstacles.length > 0);
+  await shot('sp-vuelo-pc');
+  await ev(`Splunke._test.crash('gato')`);
+  await sleep(150);
+  st3 = await spState();
+  check('N3: chocar con un gato quita una vida', st3.lives === 4 && (await ev(`document.querySelectorAll('#sp-lives .sp-heart.lost').length`)) === 1);
+  check('N3: después del golpe parpadea (no pierde dos vidas seguidas)', st3.inv > 0);
+  await sleep(400);
+  check('N3: sigue con 4 vidas durante el parpadeo', (await spState()).lives === 4);
+  for (const kind of ['abeja', 'shampoo', 'barrera']) {
+    await waitFor(`Splunke._test.state().inv <= 0`, 4000, 'fin del parpadeo');
+    await ev(`Splunke._test.crash('${kind}')`);
+    await sleep(150);
+  }
+  check('N3: abejas, shampoos y barreras también quitan vidas', (await spState()).lives === 1);
+  await waitFor(`Splunke._test.state().inv <= 0`, 4000, 'fin del parpadeo');
+  await ev(`Splunke._test.crash('gato')`);
+  await sleep(200);
+  check('N3: sin vidas, Super Splunke se cae', (await spState()).mode === 'falling');
+  await waitFor(`document.querySelector('#screen-finale').classList.contains('active')`, 4000, 'pancita');
+  check('N3: al caer hay que sobarle la pancita a un pibble', (await ev(`document.querySelector('.finale-title').textContent`)).includes('Super Splunke se cayó'));
+  await sleep(700);
+  await shot('sp-pancita-pc');
+  await rubOver('#finale-pet', 14);
+  await waitFor(`document.querySelector('#screen-splunke').classList.contains('active')`, 5000, 'vuelve al nivel');
+  await sleep(300);
+  st3 = await spState();
+  check('N3: tras la pancita vuelve al mismo pibble con 5 vidas', st3.stage === 0 && st3.lives === 5 && st3.mode === 'ready' && st3.obstacles.length === 0);
+  check('N3: la pancita del Wordle conserva su título', await ev(`(() => { Finale.show(() => {}); const t = document.querySelector('.finale-title').textContent; Finale.stop(); showScreen('#screen-splunke'); return t === '¡Arriba, lo lograste, sobémosle la belly al pibble!'; })()`));
+  // Un bot juega de verdad (a doble velocidad) para comprobar que se puede ganar
+  const BOT = `window.__hits = 0; window.__lastLives = Splunke._test.state().lives; clearInterval(window.__bot); window.__bot = setInterval(() => {
+    const s = Splunke._test.state();
+    if (s.mode !== 'play') return;
+    if (s.lives < window.__lastLives) window.__hits++;
+    window.__lastLives = s.lives;
+    const blocks = [];
+    for (const o of s.obstacles) {
+      const l = o.circle ? o.x - o.r : o.x, r = o.circle ? o.x + o.r : o.x + o.w;
+      if (r < s.x - 40 || l > s.x + 300) continue;
+      blocks.push(o.circle ? [o.y - o.r, o.y + o.r] : [o.y, 600]);
+    }
+    for (const b of s.balls) {
+      if (b.x < s.x - 30 || b.x > s.x + 420) continue;
+      const tt = (b.x - s.x) / -b.vx; if (tt < 0) continue;
+      const y = b.y + b.vy * tt; blocks.push([y - 45, y + 45]);
+    }
+    blocks.sort((a, b) => a[0] - b[0]);
+    let cur = 40; const gaps = [];
+    for (const [a, b] of blocks) { if (a > cur) gaps.push([cur, a]); cur = Math.max(cur, b); }
+    if (cur < 494) gaps.push([cur, 494]);
+    let target = 300;
+    const big = gaps.filter((g) => g[1] - g[0] >= 90);
+    const pool = big.length ? big : gaps;
+    if (pool.length) { pool.sort((g1, g2) => Math.abs((g1[0] + g1[1]) / 2 - s.y) - Math.abs((g2[0] + g2[1]) / 2 - s.y)); target = (pool[0][0] + pool[0][1]) / 2 + 15; }
+    if (s.y > target && s.vy > -120) Splunke._test.flap();
+  }, 12)`;
+  await ev(`Splunke._test.setTimeScale(2)`);
+  await ev(BOT);
+  await clickSel('#sp-stage');
+  await waitFor(`['goal', 'falling'].includes(Splunke._test.state().mode)`, 40000, 'pibble 1 con el bot');
+  check('N3: el bot llega al pibble 1', (await spState()).mode === 'goal', `golpes: ${await ev('window.__hits')}`);
+  check('N3: al llegar se guarda el siguiente pibble', await ev(`JSON.parse(localStorage.getItem('pibblenavidad-partida'))[2].stage === 1`));
+  await sleep(900);
+  await shot('sp-regalo-pc');
+  await waitFor(`!document.querySelector('#sp-bubble').classList.contains('hidden')`, 4000, 'gracias del pibble');
+  check('N3: el pibble da las gracias', (await ev(`document.querySelector('#sp-bubble').textContent`)) === '¡Gracias, Super Splunke!');
+  await waitFor(`Splunke._test.state().mode === 'ready' && Splunke._test.state().stage === 1`, 6000, 'pibble 2');
+  check('N3: va por el siguiente pibble', (await ev(`document.querySelector('#sp-count').textContent`)) === 'Pibble 2 de 3' && (await ev(`document.querySelectorAll('#sp-progress span.won').length`)) === 1);
+  // Salir y recargar a mitad: sigue en el pibble 2
+  await clickSel('#sp-stage');
+  await sleep(500);
+  await send('Page.reload');
+  await waitFor(`typeof Levels !== 'undefined'`);
+  await sleep(900);
+  await ev(`Levels.show()`);
+  await sleep(900);
+  check('N3: en el mapa dice Continuar', (await ev(`document.querySelector('.lv-node[data-level="2"]').textContent`)).includes('Continuar'));
+  await clickSel('.lv-node[data-level="2"] .lv-sticker');
+  await sleep(1200);
+  check('N3: tras recargar sigue en el pibble 2, sin historia', (await spState()).stage === 1 && (await spState()).mode === 'ready' && (await ev(`document.querySelector('#sp-story').classList.contains('hidden')`)));
+  await ev(`Splunke._test.setTimeScale(2)`);
+  await ev(BOT);
+  await clickSel('#sp-stage');
+  await sleep(6000);
+  check('N3: en el pibble 2 salen abejas', await ev(`window.__sawBee || Splunke._test.state().obstacles.some(o => o.kind === 'abeja')`));
+  await waitFor(`['goal', 'falling'].includes(Splunke._test.state().mode)`, 40000, 'pibble 2 con el bot');
+  check('N3: el bot llega al pibble 2', (await spState()).mode === 'goal', `golpes: ${await ev('window.__hits')}`);
+  await waitFor(`!document.querySelector('#sp-story').classList.contains('hidden')`, 8000, 'historia del perrito con chupete');
+  check('N3: antes del pibble 3 aparece el perrito con chupete', (await ev(`document.querySelector('#sp-story-text').textContent`)).includes('perrito con chupete') && (await ev(`document.querySelector('#sp-story-img').getAttribute('src')`)) === 'img/splunke/chupete.png');
+  await sleep(500);
+  await shot('sp-chupete-historia-pc');
+  await clickSel('#sp-story-next');
+  await sleep(300);
+  check('N3: el botón dice ¡A esquivar!', (await ev(`document.querySelector('#sp-story-next').textContent`)) === '¡A esquivar!');
+  await clickSel('#sp-story-next');
+  await sleep(400);
+  check('N3: el perrito con chupete tiene su barra (roja)', await ev(`document.querySelector('#sp-meter').classList.contains('boss')`) && (await spState()).stage === 2);
+  await ev(`Splunke._test.setTimeScale(2)`);
+  await ev(BOT);
+  await clickSel('#sp-stage');
+  await sleep(2500);
+  check('N3: el perrito con chupete lanza pelotas', await ev(`Splunke._test.state().balls.length > 0`));
+  await shot('sp-chupete-pc');
+  await waitFor(`!document.querySelector('#sp-bubble').classList.contains('hidden') || Splunke._test.state().mode === 'falling'`, 30000, 'se rinde');
+  check('N3: si lo esquiva todo, el perrito con chupete se rinde', (await ev(`document.querySelector('#sp-bubble').textContent`)) === '¡Está bien, me rindo!', `golpes: ${await ev('window.__hits')}`);
+  await waitFor(`Splunke._test.state().mode === 'goal'`, 15000, 'pibble 3');
+  check('N3: el bot llega al pibble 3', true, `golpes: ${await ev('window.__hits')}`);
+  await ev(`clearInterval(window.__bot)`);
+  await waitFor(`document.querySelector('#screen-xmas').classList.contains('active')`, 8000, 'arbolito final');
+  check('Final: sale el arbolito con todos celebrando', await ev(`!!document.querySelector('#xm-scene .xm-tree') && document.querySelectorAll('#xm-scene .xm-char').length === 8 && [...document.querySelectorAll('#xm-scene .xm-char')].every(i => i.complete && i.naturalWidth > 0)`));
+  check('Final: están el perrito Flan y Super Splunke', await ev(`!!document.querySelector('.xm-flan[src="img/flan/flan-feliz.png"]') && !!document.querySelector('.xm-splunke[src="img/splunke/splunke.png"]')`));
+  check('Final: Feliz Navidad con su nombre', (await ev(`document.querySelector('.xm-title').textContent`)) === '¡Feliz Navidad, Prueba!');
+  check('Final: dice que la ama mucho', (await ev(`document.querySelector('.xm-love').textContent`)) === 'Te amo mucho');
+  check('Final: de noche con nieve', await ev(`document.body.classList.contains('night') && document.body.classList.contains('winter') && Snow.running()`));
+  check('Final: nivel 3 completado y partida borrada', await ev(`JSON.parse(localStorage.getItem('pibblenavidad-progreso')).includes(2) && !JSON.parse(localStorage.getItem('pibblenavidad-partida') || '{}')[2]`));
+  await sleep(1500);
+  await shot('final-arbolito-pc');
+  await clickSel('#xm-menu');
+  await sleep(1200);
+  check('Final: "Volver al menú" lleva al mapa de niveles', (await active('#screen-levels')) && (await ev(`document.querySelector('#lv-count').textContent`)) === '3 de 3 completados' && !(await ev(`document.body.classList.contains('night')`)));
+  check('Mapa: con todo completado aparece "Ver la tarjeta de navidad"', await ev(`!document.querySelector('#lv-xmas').classList.contains('hidden')`));
+  await clickSel('#lv-xmas');
+  await sleep(900);
+  check('Mapa: la tarjeta se puede volver a ver', await active('#screen-xmas'));
+  await clickSel('#xm-menu');
+  await sleep(900);
+  // Jugar otra vez el nivel 3 empieza de cero
+  await clickSel('.lv-node[data-level="2"] .lv-sticker');
+  await sleep(1200);
+  check('N3: jugar otra vez empieza con la historia', (await spState()).stage === 0 && (await ev(`!document.querySelector('#sp-story').classList.contains('hidden')`)));
+  await clickSel('#btn-back-splunke');
+  await sleep(800);
+  // Salir a mitad del vuelo no deja el juego corriendo
+  await ev(`LevelSave.set(2, { stage: 1 })`);
+  await clickSel('.lv-node[data-level="2"] .lv-sticker');
+  await sleep(1000);
+  await clickSel('#sp-stage');
+  await sleep(600);
+  await clickSel('#btn-back-splunke');
+  await sleep(300);
+  const tStop = (await spState()).t;
+  await sleep(700);
+  check('N3: al salir con Niveles el juego se detiene', (await spState()).t === tStop && (await spState()).mode === 'idle');
+  await ev(`LevelSave.clear(2)`);
 
   // ---------- Modo de prueba ----------
   const skipVisible = () => ev(`!document.querySelector('#btn-skip').classList.contains('hidden')`);
@@ -648,7 +841,21 @@ try {
   check('Saltar el nivel 2 desbloquea el 3', (await nodeClass(2)).includes('current') && (await ev(`document.querySelector('#lv-count').textContent`)) === '2 de 3 completados');
   await clickSel('.lv-node[data-level="2"] .lv-sticker');
   await sleep(800);
-  check('Aparece también en el nivel 3 ("pronto")', await skipVisible());
+  check('Aparece también en el nivel 3', await skipVisible());
+  await clickSel('#btn-skip');
+  await sleep(400);
+  check('Saltar con la historia abierta la cierra', (await ev(`document.querySelector('#sp-story').classList.contains('hidden')`)) && (await spState()).mode === 'ready');
+  await clickSel('#btn-skip');
+  await waitFor(`Splunke._test.state().mode === 'ready' && Splunke._test.state().stage === 1`, 8000, 'saltar: pibble 2');
+  check('Saltar le entrega el regalo al pibble 1', (await ev(`document.querySelector('#sp-count').textContent`)) === 'Pibble 2 de 3');
+  await clickSel('#btn-skip');
+  await waitFor(`!document.querySelector('#sp-story').classList.contains('hidden')`, 8000, 'saltar: historia del perrito con chupete');
+  await clickSel('#btn-skip');
+  await sleep(300);
+  await clickSel('#btn-skip');
+  await waitFor(`document.querySelector('#screen-xmas').classList.contains('active')`, 8000, 'saltar: final');
+  check('Saltar los 3 pibbles llega al arbolito final', true);
+  check('En el final no aparece "Saltar nivel"', !(await skipVisible()));
 
   // ---------- Tamaños de pantalla: cada palabra real ----------
   for (const [w, h, mobile] of [[1366, 657, false], [1920, 937, false], [390, 844, true], [360, 640, true], [414, 736, true]]) {
@@ -684,6 +891,38 @@ try {
     if (w === 360) await shot('em-pedido-cel360');
   }
   await ev(`(() => { stopCurrentLevel(); LevelSave.clear(1); })()`);
+  for (const [w, h, mobile] of [[1366, 657, false], [1920, 937, false], [390, 844, true], [360, 640, true], [414, 736, true]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+    await ev(`(() => { stopCurrentLevel(); LevelSave.set(2, { stage: 0 }); Levels.show(); })()`);
+    await sleep(500);
+    await ev(`document.querySelector('.lv-node[data-level="2"]').click()`);
+    await sleep(1200);
+    await clickSel('#sp-stage');
+    await sleep(1300);
+    const m = await ev(`(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      const st = r('#sp-stage'), hd = r('#screen-splunke .w-header'), back = r('#btn-back-splunke'), lives = r('#sp-lives'), title = r('#screen-splunke .w-title');
+      const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      return { stTop: Math.round(st.top), stBottom: Math.round(st.bottom), stH: Math.round(st.height), stW: Math.round(st.width), stRight: Math.round(st.right), hdBottom: Math.round(hd.bottom), livesRight: Math.round(lives.right), backHitsTitle: hit(back, title), canvasOk: document.querySelector('#sp-canvas').width > 0, W: innerWidth, H: innerHeight };
+    })()`);
+    const ok = m.stBottom <= m.H && m.stRight <= m.W && m.stTop >= m.hdBottom - 1 && m.stH >= 230 && m.livesRight <= m.W && !m.backHitsTitle && m.canvasOk;
+    check(`Diseño de Super Splunke ${w}x${h}: todo visible sin encimarse`, ok, JSON.stringify(m));
+    if (w === 390) await shot('sp-vuelo-cel');
+    if (w === 360) await shot('sp-vuelo-cel360');
+    await ev(`(() => { stopCurrentLevel(); XmasEnd.show(); })()`);
+    await sleep(1600);
+    const f = await ev(`(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      const sc = r('#xm-scene'), t = r('.xm-title'), btn = r('#xm-menu'), love = r('.xm-love');
+      return { scTop: Math.round(sc.top), scBottom: Math.round(sc.bottom), tTop: Math.round(t.top), btnBottom: Math.round(btn.bottom), loveRight: Math.round(love.right), tRight: Math.round(t.right), tLeft: Math.round(t.left), W: innerWidth, H: innerHeight };
+    })()`);
+    const okF = f.scTop >= 0 && f.btnBottom <= f.H && f.tTop >= f.scBottom - 12 && f.loveRight <= f.W && f.tRight <= f.W && f.tLeft >= 0;
+    check(`Diseño del final ${w}x${h}: todo visible`, okF, JSON.stringify(f));
+    if (w === 390) await shot('final-arbolito-cel');
+    if (w === 360) await shot('final-arbolito-cel360');
+    await ev(`Confetti.stop()`);
+  }
+  await ev(`(() => { stopCurrentLevel(); LevelSave.clear(2); })()`);
   await send('Emulation.clearDeviceMetricsOverride');
 
   // =====================================================================

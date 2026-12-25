@@ -1435,3 +1435,173 @@ body.winter .done-title { color: var(--pink-deep); text-shadow: 2px 2px 0 #fff; 
 
 /* El globo y el encabezado no se encogen (si no, con 5 ingredientes se salen del globo); se achica el carrito */
 #screen-emoliente .w-header, .em-bubble, .em-ingredients { flex-shrink: 0; }
+
+/* =============================================
+   NIVEL 2 — fotos del perrito Flan
+   ============================================= */
+.em-sign-text { font-size: 15px; }
+.em-story-flan { border-radius: 50%; filter: drop-shadow(0 6px 10px rgba(23, 50, 77, 0.25)); }
+.em-flan { transform-box: fill-box; transform-origin: 50% 100%; }
+.em-flan.happy { animation: flanHop 0.9s ease-in-out infinite; }
+@keyframes flanHop { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+.em-flan-happy {
+  display: block; width: clamp(70px, 12vh, 110px); height: auto; margin: 2px auto 6px;
+  border-radius: 50%; animation: petBreathe 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(23, 50, 77, 0.25));
+}
+.em-flan-happy.hidden { display: none; }
+
+/* =====================================================================
+   NIVEL 3 — Super Splunke reparte regalos
+   ===================================================================== */
+#screen-splunke { justify-content: flex-start; gap: 8px; padding-top: 14px; padding-bottom: 16px; }
+#screen-splunke .btn-back { z-index: 6; }
+.sp-header { flex-shrink: 0; }
+.sp-title { font-size: clamp(1.35rem, 5.2vw, 2.2rem); }
+.sp-status { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 4px; }
+.sp-status .w-progress { margin-top: 0; }
+.sp-lives { display: flex; gap: 5px; }
+.sp-heart svg { width: 24px; height: 22px; display: block; fill: #ff4d5e; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 2px 2px rgba(23, 50, 77, 0.25)); transition: fill 0.3s, transform 0.3s; }
+.sp-heart.lost svg { fill: rgba(23, 50, 77, 0.18); transform: scale(0.82); }
+.sp-lives.shake { animation: rowShake 0.5s ease; }
+
+.sp-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: min(1180px, 100%);
+  min-height: 240px;
+  border-radius: 22px;
+  border: 4px solid #fff;
+  overflow: hidden;
+  background: linear-gradient(#8fd0f7, #e3f4ff);
+  box-shadow: 0 12px 30px rgba(23, 50, 77, 0.25);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  z-index: 2;
+}
+.sp-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sp-stage.hit { animation: spHit 0.35s ease; }
+@keyframes spHit { 0%, 100% { translate: 0 0; } 25% { translate: -6px 2px; } 50% { translate: 5px -2px; } 75% { translate: -3px 1px; } }
+
+.sp-meter {
+  position: absolute; left: 50%; top: 12px; translate: -50% 0;
+  width: min(340px, 62%); height: 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55); border: 2px solid #fff; overflow: hidden;
+  pointer-events: none;
+}
+.sp-meter-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--green-light), var(--green)); transition: width 0.15s linear; }
+.sp-meter.boss .sp-meter-bar { background: linear-gradient(90deg, #ffd166, #ff4d5e); }
+
+.sp-hint {
+  position: absolute; left: 50%; top: 22%; translate: -50% 0;
+  background: rgba(255, 255, 255, 0.94); color: #17324d; font-weight: 700;
+  padding: 10px 20px; border-radius: 999px; white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(23, 50, 77, 0.2); pointer-events: none;
+  animation: spHint 1.3s ease-in-out infinite;
+}
+.sp-hint.hidden, .sp-bubble.hidden { display: none; }
+@keyframes spHint { 0%, 100% { scale: 1; } 50% { scale: 1.07; } }
+
+.sp-bubble {
+  position: absolute; translate: -50% -100%;
+  background: #fff; color: #17324d; font-weight: 700; text-align: center;
+  padding: 8px 14px; border-radius: 16px; max-width: 220px; line-height: 1.25;
+  box-shadow: 0 8px 20px rgba(23, 50, 77, 0.22); pointer-events: none;
+}
+.sp-bubble::after {
+  content: ''; position: absolute; left: 50%; bottom: -9px; translate: -50% 0;
+  border: 10px solid transparent; border-top-color: #fff; border-bottom: 0;
+}
+.sp-bubble.pop { animation: spPop 0.4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes spPop { from { scale: 0.4; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+.sp-story { z-index: 5; }
+.sp-story-img { width: auto; height: clamp(120px, 26vh, 200px); animation: petBreathe 2.6s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(23, 50, 77, 0.25)); }
+.sp-story-img.round { height: clamp(110px, 22vh, 170px); }
+
+@media (max-width: 560px) {
+  #screen-splunke { padding-top: 54px; }
+  .sp-status { gap: 10px; }
+  .sp-heart svg { width: 20px; height: 18px; }
+  .sp-stage { border-radius: 18px; }
+}
+@media (max-height: 700px) {
+  #screen-splunke { padding-top: 10px; gap: 6px; }
+}
+
+/* Botón del mapa para volver a ver la tarjeta final */
+.lv-xmas { margin-top: 8px; }
+.lv-xmas.hidden { display: none; }
+
+/* =====================================================================
+   FINAL — el arbolito de navidad con todos celebrando
+   ===================================================================== */
+body.winter.night { background: radial-gradient(ellipse at 50% 30%, #23497a 0%, #102544 60%, #0a1830 100%); }
+#screen-xmas { color: #fff; gap: 6px; justify-content: center; padding-bottom: 18px; }
+.xm-scene { position: relative; width: min(900px, 100%); height: min(50vh, 420px); flex-shrink: 1; min-height: 220px; }
+.xm-tree { position: absolute; left: 50%; bottom: 6%; translate: -50% 0; height: 100%; width: auto; filter: drop-shadow(0 0 24px rgba(255, 209, 102, 0.35)); }
+.xm-star { transform-box: fill-box; transform-origin: center; animation: xmStar 1.8s ease-in-out infinite; }
+@keyframes xmStar { 0%, 100% { scale: 1; filter: drop-shadow(0 0 4px #ffd166); } 50% { scale: 1.15; filter: drop-shadow(0 0 14px #ffd166); } }
+.xm-balls circle { animation: xmTwinkle 1.6s var(--d, 0s) ease-in-out infinite; }
+@keyframes xmTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.xm-gifts { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(36%, 230px); height: auto; }
+
+.xm-char { position: absolute; bottom: 0; height: clamp(64px, 15vh, 130px); width: auto; transform-origin: 50% 100%; opacity: 0; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3)); }
+.xm-scene.play .xm-char { animation: xmIn 0.7s var(--d) cubic-bezier(.34,1.56,.64,1) both, xmHop 1.1s calc(var(--d) + 0.8s) ease-in-out infinite; }
+@keyframes xmIn { from { opacity: 0; translate: 0 40px; scale: 0.6; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes xmHop { 0%, 100% { translate: 0 0; } 40% { translate: 0 -16px; } 60% { translate: 0 -16px; } }
+.xm-flan { left: 1%; height: clamp(84px, 20vh, 170px); border-radius: 50%; }
+.xm-p1 { left: 17%; }
+.xm-p2 { left: 27%; height: clamp(54px, 12vh, 105px); }
+.xm-p3 { left: 9%; bottom: 52%; height: clamp(48px, 10vh, 86px); }
+.xm-splunke { right: 1%; height: clamp(90px, 22vh, 185px); }
+.xm-p4 { right: 17%; }
+.xm-p5 { right: 27%; height: clamp(54px, 12vh, 105px); }
+.xm-p6 { right: 9%; bottom: 52%; height: clamp(48px, 10vh, 86px); }
+
+.xm-title {
+  font-family: 'Pacifico', cursive; font-weight: 400; text-align: center; line-height: 1.15;
+  font-size: clamp(1.7rem, 6.4vw, 3.2rem); color: #ff4d5e;
+  -webkit-text-stroke: 7px #fff; paint-order: stroke fill;
+  animation: btnIn 0.8s 0.4s cubic-bezier(.34,1.56,.64,1) both;
+}
+.xm-sub { text-align: center; font-weight: 700; font-size: clamp(0.95rem, 3.6vw, 1.2rem); max-width: 560px; opacity: 0.95; }
+.xm-love {
+  display: flex; align-items: center; gap: 14px;
+  font-family: 'Pacifico', cursive; font-size: clamp(1.6rem, 6vw, 2.6rem); color: #ffd166;
+  text-shadow: 0 0 18px rgba(255, 209, 102, 0.55);
+  animation: xmLove 1.6s ease-in-out infinite;
+}
+@keyframes xmLove { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
+.xm-heart { position: relative; width: 22px; height: 20px; flex-shrink: 0; }
+.xm-heart::before, .xm-heart::after {
+  content: ''; position: absolute; top: 0; width: 12px; height: 19px; background: #ff4d5e; border-radius: 12px 12px 0 0;
+}
+.xm-heart::before { left: 11px; transform: rotate(-45deg); transform-origin: 0 100%; }
+.xm-heart::after { left: -1px; transform: rotate(45deg); transform-origin: 100% 100%; }
+
+@media (max-width: 560px) {
+  .xm-scene { height: min(44vh, 340px); }
+  .xm-p1 { left: 19%; }
+  .xm-p4 { right: 19%; }
+  .xm-p2, .xm-p5 { display: none; }
+}
+/* Tamaños del final según el lado más corto (en celular el ancho manda) */
+.xm-char { height: clamp(52px, min(15vh, 19vw), 130px); }
+.xm-flan { height: clamp(70px, min(20vh, 24vw), 170px); }
+.xm-splunke { height: clamp(76px, min(22vh, 26vw), 185px); }
+.xm-p2, .xm-p5 { height: clamp(46px, min(12vh, 15vw), 105px); }
+.xm-p3, .xm-p6 { height: clamp(42px, min(10vh, 13vw), 86px); }
+@media (max-width: 560px) {
+  .xm-p1 { left: 23%; }
+  .xm-p4 { right: 24%; }
+  .xm-p3 { left: 4%; bottom: 62%; }
+  .xm-p6 { right: 4%; bottom: 62%; }
+}
+/* En celular el botón Niveles va arriba del título (también en pantallas bajas) */
+@media (max-width: 560px) {
+  #screen-splunke { padding-top: 54px; }
+}

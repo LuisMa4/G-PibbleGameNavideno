@@ -19,6 +19,7 @@ const REVIVE_VIDEO_SRC = 'img/pibble-explota.mp4';
 // Nivel 1, final: después de la última palabra hay que sobarle la pancita al pibble (sin tiempo)
 const FINALE_DISTANCE = 1800;
 const FINALE_TAP_VALUE = 150;
+const FINALE_TITLE = '¡Arriba, lo lograste, sobémosle la belly al pibble!';
 
 // Los pibbles navideños (suben por los costados durante los juegos)
 const PIBBLES = [1, 2, 3, 4, 5, 6].map((n) => `img/navidad/n${n}.png`);
@@ -39,22 +40,22 @@ const $ = (sel) => document.querySelector(sel);
 // TEMPORAL: en localhost los botones de prueba salen siempre (quitar la segunda condición para eliminarlo)
 const TEST_MODE =
   new URLSearchParams(location.search).has('prueba') || ['localhost', '127.0.0.1'].includes(location.hostname);
-const SKIPPABLE_SCREENS = ['#screen-wordle', '#screen-emoliente', '#screen-soon'];
+const SKIPPABLE_SCREENS = ['#screen-wordle', '#screen-emoliente', '#screen-splunke', '#screen-soon'];
 const INTRO_SCREENS = ['#screen-gift', '#screen-intro', '#screen-title'];
 let introSkipped = false;
 // Pantallas donde se ve el perfil arriba a la derecha
-const PROFILE_SCREENS = ['#screen-levels', '#screen-wordle', '#screen-emoliente', '#screen-done', '#screen-soon'];
+const PROFILE_SCREENS = ['#screen-levels', '#screen-wordle', '#screen-emoliente', '#screen-splunke', '#screen-done', '#screen-soon'];
 // Pantallas de juego: fondo celeste con piso de nieve y copos cayendo
-const WINTER_SCREENS = ['#screen-wordle', '#screen-finale', '#screen-emoliente', '#screen-soon'];
+const WINTER_SCREENS = ['#screen-wordle', '#screen-finale', '#screen-emoliente', '#screen-splunke', '#screen-soon', '#screen-xmas'];
 
 // =============================================
 //  NIVEL 2 — El emoliente de Pompompurin (Flan): servir 5 emolientes a los pibbles
 // =============================================
 // La historia que se cuenta al empezar (una pantalla por frase)
 const EMOLIENTE_STORY = [
-  'Este es Pompompurin, pero sus amigos le dicen Flan. Tiene un carrito de emolientes.',
-  'Pero hoy Flan se lastimó su manito y no puede servir solito.',
-  'Los pibbles tienen hambre y frío. Ayúdalo a servirles emolientes para que Flan pueda volver a casa a recibir la navidad con su flaquita.',
+  'Este es Pompompurin, pero sus amigos le dicen perrito Flan. Tiene un carrito de emolientes.',
+  'Pero hoy el perrito Flan se lastimó su manito y no puede servir solito.',
+  'Los pibbles tienen hambre y frío. Ayúdalo a servirles emolientes para que el perrito Flan pueda volver a casa a recibir la navidad con su flaquita.',
 ];
 // Ingredientes, en el orden de los botones (color: el de su capa en el vaso)
 const EMOLIENTE_INGREDIENTS = [
@@ -68,13 +69,40 @@ const EMOLIENTE_INGREDIENTS = [
 ];
 // Los 5 pibbles: qué piden (en orden, siempre empieza con el vaso) y cómo agradecen
 const EMOLIENTE_ORDERS = [
-  { pibble: 'img/navidad/n2.png', say: '¡Hola Flan! Un emoliente con miel, porfa', items: ['vaso', 'emoliente', 'miel'], thanks: '¡Gracias Flan! Está bien calientito' },
+  { pibble: 'img/navidad/n2.png', say: '¡Hola perrito Flan! Un emoliente con miel, porfa', items: ['vaso', 'emoliente', 'miel'], thanks: '¡Gracias perrito Flan! Está bien calientito' },
   { pibble: 'img/navidad/n4.png', say: '¡Qué frío! Uno con linaza y limón', items: ['vaso', 'emoliente', 'linaza', 'limon'], thanks: '¡Gracias! Justo lo que necesitaba con este frío' },
   { pibble: 'img/navidad/n6.png', say: 'Uno con sábila y miel, para mi garganta', items: ['vaso', 'emoliente', 'sabila', 'miel'], thanks: '¡Muchas gracias! Ya me siento mejor' },
-  { pibble: 'img/navidad/n3.png', say: '¡Yo quiero el especial! Alfalfa, linaza y limón', items: ['vaso', 'emoliente', 'alfalfa', 'linaza', 'limon'], thanks: '¡Gracias Flan! Feliz navidad' },
+  { pibble: 'img/navidad/n3.png', say: '¡Yo quiero el especial! Alfalfa, linaza y limón', items: ['vaso', 'emoliente', 'alfalfa', 'linaza', 'limon'], thanks: '¡Gracias perrito Flan! Feliz navidad' },
   { pibble: 'img/navidad/n5.png', say: 'Uno con todo: sábila, alfalfa y miel', items: ['vaso', 'emoliente', 'sabila', 'alfalfa', 'miel'], thanks: '¡Gracias! Ya puedes ir a casa con tu flaquita' },
 ];
 const EMOLIENTE_END = '¡Gracias por ayudarme! Ya puedo volver a casa a pasar la navidad con mi flaquita';
+
+// =============================================
+//  NIVEL 3 — Super Splunke reparte regalos: volar por las calles esquivando obstáculos
+// =============================================
+// Vidas por intento: cada golpe quita una; sin vidas se cae y hay que sobarle la pancita a un pibble
+const SPLUNKE_LIVES = 5;
+// La historia del inicio (imagen y frase por pantalla)
+const SPLUNKE_STORY = [
+  { img: 'img/splunke/splunke.png', text: 'Este es Super Splunke, el perrito superhéroe de la navidad.' },
+  { img: 'img/splunke/splunke.png', text: 'Esta noche tiene que llevarles sus regalos a 3 pibbles, volando por las calles.' },
+  { img: 'img/splunke/splunke.png', text: 'Toca la pantalla (o presiona espacio) para que vuele. Esquiva los gatos, los shampoos, las barreras y las abejas.' },
+];
+// Antes del último pibble aparece el perrito con chupete
+const SPLUNKE_BOSS_INTRO = [
+  { img: 'img/splunke/chupete.png', text: '¡Oh no! El perrito con chupete quiere quedarse con el último regalo.' },
+  { img: 'img/splunke/chupete.png', text: 'Te va a lanzar pelotas. Esquívalas todas hasta que se canse.' },
+];
+const SPLUNKE_FALL_TITLE = '¡Super Splunke se cayó! Sóbale la pancita al pibble para que lo intente otra vez';
+const SPLUNKE_BOSS_GIVE_UP = '¡Está bien, me rindo!';
+// Los 3 pibbles que esperan su regalo. seconds: lo que dura el vuelo; speed: qué tan rápido vienen
+// los obstáculos; every: cada cuántos segundos sale uno; bees/combos: probabilidad de abeja sola
+// o de obstáculo en el piso con abeja encima (dejando un hueco para pasar)
+const SPLUNKE_STAGES = [
+  { kind: 'run', pibble: 'img/navidad/n3.png', thanks: '¡Gracias, Super Splunke!', seconds: 26, speed: 230, every: [1.6, 2.2], bees: 0.3, combos: 0 },
+  { kind: 'run', pibble: 'img/navidad/n6.png', thanks: '¡Un regalo para mí! Gracias, Super Splunke', seconds: 32, speed: 265, every: [1.3, 1.8], bees: 0.4, combos: 0.35 },
+  { kind: 'boss', pibble: 'img/navidad/n5.png', thanks: '¡Me salvaste la navidad, Super Splunke!', seconds: 25 },
+];
 
 // Fotos para el avatar (completas, en vertical 3:4)
 // "pos" ajusta qué parte de la foto se ve si el marco la recorta
@@ -100,6 +128,8 @@ function showScreen(id) {
   // Pantallas de juego: cielo celeste, piso de nieve y copos
   const winter = WINTER_SCREENS.includes(id);
   document.body.classList.toggle('winter', winter);
+  // El final con el arbolito es de noche
+  document.body.classList.toggle('night', id === '#screen-xmas');
   if (winter) Snow.start();
   else Snow.stop();
 }
@@ -732,10 +762,22 @@ const LEVELS = [
     skip: () => Emoliente.skip(),
     sidePibbles: false,
     doneTitle: '¡Encontraste tu segundo regalo!',
-    doneSub: 'Ayudaste a Flan a servir 5 emolientes y llegó a casa para pasar la navidad con su flaquita',
+    doneSub: 'Ayudaste al perrito Flan a servir 5 emolientes y llegó a casa para pasar la navidad con su flaquita',
   },
-  // Próximo juego (sin "play" todavía: muestra "Este regalo todavía se está envolviendo")
-  { name: 'Plunke reparte regalos' },
+  {
+    name: 'Super Splunke reparte regalos',
+    screen: '#screen-splunke',
+    play: () => Splunke.start(),
+    stop: () => {
+      Splunke.stop();
+      Finale.stop();
+    },
+    // "Saltar nivel" aquí le entrega el regalo al pibble actual
+    skip: () => Splunke.skip(),
+    sidePibbles: false,
+    // Último nivel: en vez de "nivel completado" sale el arbolito con todos celebrando
+    ending: () => XmasEnd.show(),
+  },
 ];
 
 const LOCK_SVG = `<svg class="lv-lock" viewBox="0 0 24 24" aria-hidden="true">
@@ -925,6 +967,7 @@ const Levels = (() => {
       unlockToken++;
       pendingUnlock = unlock ?? null;
       render();
+      $('#lv-xmas').classList.toggle('hidden', Progress.doneCount() < LEVELS.length);
       showScreen('#screen-levels');
       requestAnimationFrame(layout);
       if (pendingUnlock !== null) playUnlock(pendingUnlock);
@@ -1668,6 +1711,13 @@ const Emoliente = (() => {
     locked = false;
   }
 
+  // El perrito Flan: lastimado mientras se juega, feliz cuando terminan los pedidos
+  function setFlanHappy(happy) {
+    $('#em-flan').setAttribute('href', happy ? 'img/flan/flan-feliz.png' : 'img/flan/flan-herido.png');
+    $('#em-flan').classList.toggle('happy', happy);
+    $('#em-flan-happy').classList.toggle('hidden', !happy);
+  }
+
   // Los 5 atendidos: Flan agradece y se va a su casa con el carrito
   function ending() {
     active = false;
@@ -1680,6 +1730,7 @@ const Emoliente = (() => {
     sayEl.textContent = EMOLIENTE_END;
     orderEl.innerHTML = '';
     endBtn.classList.remove('hidden');
+    setFlanHappy(true);
     buttons.classList.add('off');
     Confetti.rain(2500);
     setTimeout(() => endBtn.focus({ preventScroll: true }), 400);
@@ -1702,7 +1753,7 @@ const Emoliente = (() => {
     storyText.textContent = EMOLIENTE_STORY[storyIdx];
     restartAnim(storyText, 'entering');
     const last = storyIdx === EMOLIENTE_STORY.length - 1;
-    storyNext.textContent = last ? '¡Ayudemos a Flan!' : 'Siguiente';
+    storyNext.textContent = last ? '¡Ayudemos al perrito Flan!' : 'Siguiente';
     story.classList.toggle('hurt', storyIdx === 1);
     $('#em-story-dots').innerHTML = EMOLIENTE_STORY.map((_, i) => `<span class="${i < storyIdx ? 'won' : i === storyIdx ? 'current' : ''}"></span>`).join('');
   }
@@ -1755,6 +1806,7 @@ const Emoliente = (() => {
       story.classList.add('hidden');
       cart.className = 'em-cart';
       cup.classList.remove('delivering');
+      setFlanHappy(false);
       let saved = LevelSave.get(SAVE_ID);
       if (saved && !isValidSave(saved)) {
         LevelSave.clear(SAVE_ID);
@@ -1803,6 +1855,848 @@ const Emoliente = (() => {
       renderOrder();
       renderCup();
       completeOrder();
+    },
+  };
+})();
+
+// =============================================
+//  NIVEL 3 — Super Splunke reparte regalos
+// =============================================
+// Juego en un canvas con coordenadas propias: 600 unidades de alto y el ancho que dé la pantalla.
+const Splunke = (() => {
+  const SAVE_ID = 2;
+  const screen = $('#screen-splunke');
+  const stageEl = $('#sp-stage');
+  const canvas = $('#sp-canvas');
+  const ctx = canvas.getContext('2d');
+  const hint = $('#sp-hint');
+  const bubble = $('#sp-bubble');
+  const livesEl = $('#sp-lives');
+  const meter = $('#sp-meter');
+  const meterBar = $('#sp-meter-bar');
+  const story = $('#sp-story');
+  const storyImg = $('#sp-story-img');
+  const storyText = $('#sp-story-text');
+  const storyNext = $('#sp-story-next');
+
+  const H = 600; // alto del mundo
+  const GY = 540; // donde empieza la vereda
+  const GRAVITY = 1700;
+  const FLAP = -520;
+  const MAX_FALL = 760;
+  const DOG_H = 112;
+  const DOG_R = 28; // radio de choque (más chico que el dibujo, para que sea justo)
+  const INVULNERABLE = 1.6; // segundos parpadeando después de un golpe
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (list) => list[(Math.random() * list.length) | 0];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const images = {};
+  function img(src) {
+    if (!images[src]) {
+      const i = new Image();
+      i.src = src;
+      images[src] = i;
+    }
+    return images[src];
+  }
+  const loaded = (i) => i.complete && i.naturalWidth > 0;
+  const aspect = (src, fallback = 1) => (loaded(img(src)) ? img(src).naturalWidth / img(src).naturalHeight : fallback);
+  ['img/splunke/splunke.png', 'img/splunke/gato.png', 'img/splunke/shampoo.png', 'img/splunke/abeja.png', 'img/splunke/chupete.png', ...SPLUNKE_STAGES.map((s) => s.pibble)].forEach(img);
+
+  const KINDS = {
+    gato: { src: 'img/splunke/gato.png', h: [112, 140] },
+    shampoo: { src: 'img/splunke/shampoo.png', h: [128, 165] },
+    barrera: { w: 150, h: [88, 108] },
+    abeja: { src: 'img/splunke/abeja.png', h: [76, 88], air: true },
+  };
+  const GROUND = ['gato', 'shampoo', 'barrera'];
+
+  // Ciudad del fondo (se repite): edificios lejanos y casitas navideñas
+  const FAR = [];
+  const NEAR = [];
+  let FAR_LEN = 0;
+  let NEAR_LEN = 0;
+  (() => {
+    let seed = 11;
+    const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let x = 0;
+    while (x < 2400) {
+      const w = 80 + r() * 90;
+      FAR.push({ x, w, h: 160 + r() * 150, c: ['#a9c9e6', '#9dbfdf', '#b6d3ec'][(r() * 3) | 0] });
+      x += w + 4 + r() * 18;
+    }
+    FAR_LEN = x;
+    x = 0;
+    while (x < 2600) {
+      const w = 130 + r() * 100;
+      NEAR.push({ x, w, h: 110 + r() * 90, c: ['#c8102e', '#2fa560', '#f5ead2', '#2b6cb0', '#e9a23b'][(r() * 5) | 0], roof: r() < 0.6 });
+      x += w + 40 + r() * 60;
+    }
+    NEAR_LEN = x;
+  })();
+
+  let session = 0;
+  let raf = null;
+  let lastTs = 0;
+  let W = 1000;
+  let scale = 1;
+  let speedK = 1;
+  let timeScale = 1; // solo para las pruebas automáticas
+
+  let stage = 0;
+  let lives = SPLUNKE_LIVES;
+  // idle (historia) | ready (esperando el primer toque) | play | falling | goal | done
+  let mode = 'idle';
+  let t = 0; // segundos de vuelo en este pibble
+  let clock = 0; // reloj de las animaciones
+  let dist = 0; // cuánto avanzó la ciudad
+  let bgSpeed = 0;
+  let spawnIn = 0;
+  const dog = { x: 200, y: 260, vy: 0, inv: 0, spin: 0 };
+  let obstacles = [];
+  let balls = [];
+  let goal = null;
+  let gift = null;
+  let boss = null;
+  let flakes = [];
+  let storyList = null;
+  let storyIdx = 0;
+  let storyLast = '';
+  let storyDone = null;
+
+  // ---------- Tamaño ----------
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    scale = canvas.height / H;
+    W = canvas.width / scale;
+    // En pantallas angostas (celular) todo va más lento, para que alcance a reaccionar
+    speedK = clamp(W / 900, 0.7, 1);
+    dog.x = clamp(W * 0.22, 70, 260);
+    if (flakes.length === 0) flakes = Array.from({ length: 45 }, () => ({ x: Math.random() * 2000, y: Math.random() * H, r: 1.5 + Math.random() * 2.5, v: 25 + Math.random() * 35 }));
+  }
+  window.addEventListener('resize', () => {
+    if (screen.classList.contains('active')) resize();
+  });
+
+  // ---------- Vidas y progreso ----------
+  const HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21s-8.5-5.3-10.6-10.4C-0.2 6.4 2.6 1.5 7 1.5c2.2 0 3.8 1.2 5 2.9 1.2-1.7 2.8-2.9 5-2.9 4.4 0 7.2 4.9 5.6 9.1C20.5 15.7 12 21 12 21z"/></svg>';
+  function renderLives() {
+    livesEl.innerHTML = Array.from({ length: SPLUNKE_LIVES }, (_, i) => `<span class="sp-heart${i < lives ? '' : ' lost'}">${HEART}</span>`).join('');
+    livesEl.setAttribute('aria-label', `${lives} vidas`);
+  }
+  function renderProgress() {
+    $('#sp-count').textContent = `Pibble ${Math.min(stage + 1, SPLUNKE_STAGES.length)} de ${SPLUNKE_STAGES.length}`;
+    $('#sp-progress').innerHTML = SPLUNKE_STAGES.map((_, i) => `<span class="${i < stage ? 'won' : i === stage ? 'current' : ''}"></span>`).join('');
+  }
+  function restartAnim(el, cls) {
+    el.classList.remove(cls);
+    void el.getBoundingClientRect();
+    el.classList.add(cls);
+  }
+
+  // Coordenadas del mundo → píxeles de la pantalla, dentro del escenario
+  function toCss(x, y) {
+    const k = scale / (window.devicePixelRatio || 1);
+    return { x: x * k, y: y * k };
+  }
+  function say(text, x, y) {
+    const p = toCss(x, y);
+    bubble.textContent = text;
+    bubble.style.left = clamp(p.x, 90, stageEl.clientWidth - 90) + 'px';
+    bubble.style.top = Math.max(60, p.y) + 'px';
+    bubble.classList.remove('hidden');
+    restartAnim(bubble, 'pop');
+  }
+
+  // ---------- Obstáculos ----------
+  function makeObstacle(kind, x) {
+    const k = KINDS[kind];
+    const h = rand(k.h[0], k.h[1]);
+    const w = k.w || h * aspect(k.src);
+    const o = { kind, x, w, h, y: GY - h, base: GY - h, amp: 0, phase: Math.random() * 6.28 };
+    return o;
+  }
+  function spawnWave() {
+    const st = SPLUNKE_STAGES[stage];
+    const x = W + 30;
+    const r = Math.random();
+    if (r < st.combos) {
+      // En el piso y una abeja encima, con un hueco seguro entre los dos
+      const g = makeObstacle(pick(GROUND), x);
+      obstacles.push(g);
+      const bee = makeObstacle('abeja', x + g.w / 2 - 40);
+      bee.base = g.y - rand(215, 245) - bee.h;
+      bee.amp = 10;
+      if (bee.base > 30) obstacles.push(bee);
+    } else if (r < st.combos + st.bees) {
+      const bee = makeObstacle('abeja', x);
+      bee.base = rand(60, GY - 250);
+      bee.amp = rand(25, 55);
+      obstacles.push(bee);
+    } else {
+      obstacles.push(makeObstacle(pick(GROUND), x));
+    }
+  }
+  function hitbox(o) {
+    if (o.kind === 'abeja') return { circle: true, x: o.x + o.w * 0.5, y: o.y + o.h * 0.52, r: Math.min(o.w, o.h) * 0.36 };
+    const ix = o.w * 0.2;
+    const it = o.h * 0.12;
+    return { x: o.x + ix, y: o.y + it, w: o.w - 2 * ix, h: o.h - it };
+  }
+  function touches(b) {
+    if (b.circle) return Math.hypot(dog.x - b.x, dog.y - b.y) < DOG_R + b.r;
+    const nx = clamp(dog.x, b.x, b.x + b.w);
+    const ny = clamp(dog.y, b.y, b.y + b.h);
+    return Math.hypot(dog.x - nx, dog.y - ny) < DOG_R;
+  }
+
+  // ---------- El perrito con chupete ----------
+  function makeBoss() {
+    const size = W < 600 ? 112 : 150;
+    return { x: W - size * 0.62, y: 250, size, throwIn: 1.6, leaving: false, gone: false, wobble: 0 };
+  }
+  function throwBalls() {
+    const st = SPLUNKE_STAGES[stage];
+    const p = Math.min(t / st.seconds, 1);
+    const speed = (330 + p * 100) * speedK;
+    const sx = boss.x - boss.size * 0.45;
+    const sy = boss.y + boss.size * 0.1;
+    const base = Math.atan2(dog.y + rand(-30, 30) - sy, dog.x - sx);
+    // Al final a veces lanza tres de golpe
+    const spread = p > 0.55 && Math.random() < 0.35 ? [-0.24, 0, 0.24] : [0];
+    spread.forEach((a) => balls.push({ x: sx, y: sy, vx: Math.cos(base + a) * speed, vy: Math.sin(base + a) * speed, rot: 0 }));
+    boss.wobble = 0.35;
+  }
+
+  // ---------- Golpes y caída ----------
+  function hurt() {
+    lives--;
+    renderLives();
+    restartAnim(livesEl, 'shake');
+    restartAnim(stageEl, 'hit');
+    dog.inv = INVULNERABLE;
+    dog.vy = -280;
+    if (lives <= 0) fall();
+  }
+  async function fall() {
+    mode = 'falling';
+    dog.inv = 0;
+    dog.vy = -200;
+    hint.classList.add('hidden');
+    const s = session;
+    await sleep(1300);
+    if (s !== session) return;
+    stopLoop();
+    Finale.show(() => {
+      showScreen('#screen-splunke');
+      requestAnimationFrame(() => {
+        resize();
+        beginStage(false);
+      });
+    }, SPLUNKE_FALL_TITLE);
+  }
+
+  // ---------- Llegada a la meta: el regalo para el pibble ----------
+  function makeGoal(x) {
+    const src = SPLUNKE_STAGES[stage].pibble;
+    const h = 128;
+    return { src, x, h, w: h * aspect(src, 0.75), happy: 0 };
+  }
+  async function deliver() {
+    mode = 'goal';
+    const s = session;
+    const st = SPLUNKE_STAGES[stage];
+    const next = stage + 1;
+    // Se guarda antes de las animaciones: si recarga, sigue con el siguiente pibble
+    LevelSave.set(SAVE_ID, { stage: next });
+    meterBar.style.width = '100%';
+    await sleep(600);
+    if (s !== session) return;
+    gift = { x0: dog.x + 20, y0: dog.y + 10, x1: goal.x + goal.w / 2, y1: GY - goal.h * 0.45, p: 0 };
+    await sleep(850);
+    if (s !== session) return;
+    gift = null;
+    goal.happy = 1;
+    const c = toCss(goal.x + goal.w / 2, GY - goal.h / 2);
+    const sr = stageEl.getBoundingClientRect();
+    Confetti.burst(sr.left + c.x, sr.top + c.y, 80);
+    say(st.thanks, goal.x + goal.w / 2, GY - goal.h - 18);
+    await sleep(2300);
+    if (s !== session) return;
+    bubble.classList.add('hidden');
+    if (next >= SPLUNKE_STAGES.length) {
+      mode = 'done';
+      stopLoop();
+      levelComplete(SAVE_ID);
+      return;
+    }
+    stage = next;
+    beginStage(true);
+  }
+
+  // ---------- Bucle del juego ----------
+  function update(dt) {
+    clock += dt;
+    const st = SPLUNKE_STAGES[stage];
+    const runSpeed = (st.kind === 'boss' ? 140 : st.speed) * speedK;
+
+    // El perrito
+    if (mode === 'ready' || mode === 'idle') {
+      dog.y = 260 + Math.sin(clock * 2.6) * 14;
+      dog.vy = 0;
+      bgSpeed = runSpeed * 0.5;
+    } else if (mode === 'play') {
+      dog.vy = Math.min(dog.vy + GRAVITY * dt, MAX_FALL);
+      dog.y += dog.vy * dt;
+      if (dog.y < 40) {
+        dog.y = 40;
+        dog.vy = Math.max(dog.vy, 0);
+      }
+      // El piso no hace daño: se queda caminando en la vereda
+      if (dog.y > GY - 46) {
+        dog.y = GY - 46;
+        dog.vy = 0;
+      }
+      bgSpeed = runSpeed;
+      t += dt;
+    } else if (mode === 'falling') {
+      dog.vy = Math.min(dog.vy + GRAVITY * dt, MAX_FALL * 1.4);
+      dog.y += dog.vy * dt;
+      dog.spin += dt * 9;
+      bgSpeed *= 1 - Math.min(1, dt * 3);
+    } else if (mode === 'goal') {
+      dog.y += (GY - 190 - dog.y) * Math.min(1, dt * 3);
+      dog.vy = 0;
+      bgSpeed *= 1 - Math.min(1, dt * 4);
+    }
+    if (dog.inv > 0) dog.inv -= dt;
+    dist += bgSpeed * dt;
+
+    if (mode === 'play') {
+      if (st.kind === 'run') {
+        spawnIn -= dt;
+        if (spawnIn <= 0 && t < st.seconds - 2.6) {
+          spawnWave();
+          spawnIn = rand(st.every[0], st.every[1]);
+        }
+        if (t >= st.seconds && !goal) goal = makeGoal(W + 40);
+        meterBar.style.width = Math.min(t / st.seconds, 1) * 100 + '%';
+      } else if (boss) {
+        if (!boss.leaving) {
+          const target = dog.y * 0.35 + (250 + Math.sin(clock * 1.3) * 130) * 0.65;
+          boss.y += (clamp(target, 100, GY - 110) - boss.y) * Math.min(1, dt * 2);
+          boss.throwIn -= dt;
+          if (boss.throwIn <= 0) {
+            throwBalls();
+            boss.throwIn = 1.35 - Math.min(t / st.seconds, 1) * 0.6;
+          }
+          meterBar.style.width = Math.min(t / st.seconds, 1) * 100 + '%';
+          if (t >= st.seconds) giveUp();
+        }
+      }
+    }
+    if (boss) {
+      if (boss.wobble > 0) boss.wobble -= dt;
+      if (boss.gone) boss.x += 320 * dt;
+    }
+
+    // Obstáculos y pelotas
+    const move = bgSpeed * dt;
+    for (const o of obstacles) {
+      o.x -= move;
+      if (o.amp) o.y = o.base + Math.sin(clock * 2.4 + o.phase) * o.amp;
+      else if (o.kind === 'abeja') o.y = o.base;
+    }
+    obstacles = obstacles.filter((o) => o.x + o.w > -40);
+    for (const b of balls) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot += dt * 8;
+    }
+    balls = balls.filter((b) => b.x > -40 && b.y > -40 && b.y < H + 40);
+    if (goal) {
+      // Después del perrito con chupete, el último pibble llega más rápido
+      if (mode === 'play') goal.x -= (boss ? Math.max(runSpeed, 320 * speedK) : runSpeed) * dt;
+      if (goal.happy) goal.happy += dt;
+      if (mode === 'play' && goal.x <= dog.x + 140) deliver();
+    }
+    if (gift) gift.p = Math.min(1, gift.p + dt / 0.8);
+
+    // Choques
+    if (mode === 'play' && dog.inv <= 0) {
+      const hitObstacle = obstacles.some((o) => touches(hitbox(o)));
+      const ballIdx = balls.findIndex((b) => Math.hypot(b.x - dog.x, b.y - dog.y) < DOG_R + 15);
+      if (ballIdx >= 0) balls.splice(ballIdx, 1);
+      if (hitObstacle || ballIdx >= 0) hurt();
+    }
+
+    for (const f of flakes) {
+      f.y += f.v * dt;
+      f.x -= (bgSpeed * 0.3 + 10) * dt;
+      if (f.y > H) f.y = -5;
+      if (f.x < 0) f.x += 2000;
+    }
+  }
+
+  async function giveUp() {
+    boss.leaving = true;
+    const s = session;
+    say(SPLUNKE_BOSS_GIVE_UP, boss.x, boss.y - boss.size / 2 - 10);
+    await sleep(1700);
+    if (s !== session) return;
+    bubble.classList.add('hidden');
+    boss.gone = true;
+    await sleep(700);
+    if (s !== session) return;
+    if (!goal) goal = makeGoal(W + 40);
+  }
+
+  // ---------- Dibujo ----------
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+  function drawCity() {
+    const sky = ctx.createLinearGradient(0, 0, 0, GY);
+    sky.addColorStop(0, '#8fd0f7');
+    sky.addColorStop(1, '#e3f4ff');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+    // Edificios lejanos
+    const farOff = (dist * 0.25) % FAR_LEN;
+    for (const b of FAR) {
+      for (const k of [0, FAR_LEN]) {
+        const x = b.x - farOff + k;
+        if (x > W || x + b.w < 0) continue;
+        ctx.fillStyle = b.c;
+        ctx.fillRect(x, GY - b.h, b.w, b.h);
+        ctx.fillStyle = '#ffffff';
+        roundRect(x - 3, GY - b.h - 6, b.w + 6, 10, 5);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        for (let wy = GY - b.h + 18; wy < GY - 30; wy += 30)
+          for (let wx = x + 12; wx < x + b.w - 16; wx += 24) ctx.fillRect(wx, wy, 10, 14);
+      }
+    }
+    // Casitas con luces de navidad
+    const nearOff = (dist * 0.55) % NEAR_LEN;
+    const lights = ['#ff4d5e', '#ffd166', '#2fa560', '#4ea8ff'];
+    for (const b of NEAR) {
+      for (const k of [0, NEAR_LEN]) {
+        const x = b.x - nearOff + k;
+        if (x > W || x + b.w < -40) continue;
+        const top = GY - b.h;
+        ctx.fillStyle = b.c;
+        ctx.fillRect(x, top, b.w, b.h);
+        if (b.roof) {
+          ctx.fillStyle = '#6b3e1f';
+          ctx.beginPath();
+          ctx.moveTo(x - 12, top);
+          ctx.lineTo(x + b.w / 2, top - 58);
+          ctx.lineTo(x + b.w + 12, top);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(x + b.w * 0.22, top - 33);
+          ctx.lineTo(x + b.w / 2, top - 60);
+          ctx.lineTo(x + b.w * 0.78, top - 33);
+          ctx.quadraticCurveTo(x + b.w / 2, top - 40, x + b.w * 0.22, top - 33);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#ffffff';
+          roundRect(x - 4, top - 8, b.w + 8, 12, 6);
+          ctx.fill();
+        }
+        // Ventanas encendidas y puerta
+        ctx.fillStyle = '#ffe08a';
+        for (let wy = top + 18; wy < GY - 50; wy += 42)
+          for (let wx = x + 16; wx < x + b.w - 30; wx += 44) ctx.fillRect(wx, wy, 22, 24);
+        ctx.fillStyle = 'rgba(23, 50, 77, 0.55)';
+        roundRect(x + b.w / 2 - 13, GY - 40, 26, 40, [12, 12, 0, 0]);
+        ctx.fill();
+        // Guirnalda de foquitos
+        for (let i = 0, lx = x + 6; lx < x + b.w - 4; lx += 14, i++) {
+          const on = (Math.floor(clock * 3) + i) % 3 !== 0;
+          ctx.fillStyle = on ? lights[i % 4] : 'rgba(255, 255, 255, 0.6)';
+          ctx.beginPath();
+          ctx.arc(lx, top + 6 + Math.sin(i * 1.3) * 2, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    // Vereda con nieve y pista
+    ctx.fillStyle = '#eef6fc';
+    ctx.fillRect(0, GY - 4, W, 16);
+    ctx.fillStyle = '#5b6b7b';
+    ctx.fillRect(0, GY + 12, W, H - GY - 12);
+    ctx.fillStyle = '#ffffff';
+    const dashOff = dist % 90;
+    for (let x = -dashOff; x < W; x += 90) ctx.fillRect(x, GY + 34, 46, 6);
+    // Postes de luz
+    const postOff = dist % 520;
+    for (let x = 120 - postOff; x < W + 40; x += 520) {
+      ctx.fillStyle = '#1f6b46';
+      ctx.fillRect(x - 3, GY - 150, 6, 150);
+      ctx.fillStyle = '#ffe08a';
+      ctx.beginPath();
+      ctx.arc(x, GY - 156, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 224, 138, 0.25)';
+      ctx.beginPath();
+      ctx.arc(x, GY - 156, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#c8102e';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(x, GY - 110, 11, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  function drawBarrier(o) {
+    const { x, y, w, h } = o;
+    ctx.fillStyle = '#5d6b78';
+    ctx.fillRect(x + 14, y + 10, 9, h - 10);
+    ctx.fillRect(x + w - 23, y + 10, 9, h - 10);
+    ctx.fillRect(x + 4, GY - 7, 28, 7);
+    ctx.fillRect(x + w - 32, GY - 7, 28, 7);
+    for (const by of [y + 14, y + 14 + h * 0.36]) {
+      const bh = h * 0.24;
+      ctx.save();
+      roundRect(x, by, w, bh, 5);
+      ctx.clip();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, by, w, bh);
+      ctx.fillStyle = '#e63946';
+      for (let sx = x - bh; sx < x + w; sx += 30) {
+        ctx.beginPath();
+        ctx.moveTo(sx, by + bh);
+        ctx.lineTo(sx + 15, by + bh);
+        ctx.lineTo(sx + 15 + bh, by);
+        ctx.lineTo(sx + bh, by);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#8a1c25';
+      ctx.lineWidth = 2;
+      roundRect(x, by, w, bh, 5);
+      ctx.stroke();
+    }
+    ctx.fillStyle = Math.floor(clock * 2.5) % 2 ? '#ffb703' : '#ffe08a';
+    ctx.beginPath();
+    ctx.arc(x + 18, y + 6, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function drawImage(src, x, y, w, h) {
+    const i = img(src);
+    if (loaded(i)) ctx.drawImage(i, x, y, w, h);
+  }
+  function drawGift(x, y, s = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = '#c8102e';
+    roundRect(-17, -14, 34, 30, 4);
+    ctx.fill();
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(-4, -14, 8, 30);
+    ctx.fillRect(-17, -2, 34, 7);
+    ctx.beginPath();
+    ctx.ellipse(-7, -18, 8, 5, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(7, -18, 8, 5, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawBall(b) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.rot);
+    ctx.fillStyle = '#d7f23a';
+    ctx.strokeStyle = '#8ea81a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(-15, 0, 11, -1.1, 1.1);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(15, 0, 11, Math.PI - 1.1, Math.PI + 1.1);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawDog() {
+    const w = DOG_H * aspect('img/splunke/splunke.png', 0.75);
+    if (mode === 'play' && dog.inv > 0 && Math.floor(dog.inv * 10) % 2 === 0) return;
+    ctx.save();
+    ctx.translate(dog.x, dog.y);
+    // Rayitas de velocidad
+    if (mode === 'play' || mode === 'ready') {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const ly = -18 + i * 18;
+        const len = 18 + ((clock * 60 + i * 13) % 16);
+        ctx.beginPath();
+        ctx.moveTo(-w / 2 - 8, ly);
+        ctx.lineTo(-w / 2 - 8 - len, ly);
+        ctx.stroke();
+      }
+    }
+    const tilt = mode === 'falling' ? dog.spin : clamp(dog.vy / 1100, -0.3, 0.45);
+    ctx.rotate(tilt);
+    // Sombra para que el dibujo a lápiz resalte sobre los edificios claros
+    ctx.shadowColor = 'rgba(23, 50, 77, 0.55)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 3;
+    drawImage('img/splunke/splunke.png', -w / 2, -DOG_H / 2, w, DOG_H);
+    ctx.restore();
+  }
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    drawCity();
+    for (const f of flakes) {
+      if (f.x > W) continue;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (goal) {
+      const hop = goal.happy ? Math.abs(Math.sin(goal.happy * 7)) * 22 : 0;
+      // Banderita de la meta
+      const fx = goal.x + goal.w + 10;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(fx, GY - 150, 5, 150);
+      ctx.fillStyle = '#2fa560';
+      ctx.beginPath();
+      ctx.moveTo(fx + 5, GY - 150);
+      ctx.lineTo(fx + 50, GY - 136);
+      ctx.lineTo(fx + 5, GY - 120);
+      ctx.fill();
+      drawImage(goal.src, goal.x, GY - goal.h - hop + 4, goal.w, goal.h);
+      if (goal.happy) drawGift(goal.x + goal.w * 0.75, GY - 18, 1);
+    }
+    for (const o of obstacles) {
+      if (o.kind === 'barrera') drawBarrier(o);
+      else drawImage(KINDS[o.kind].src, o.x, o.y, o.w, o.h);
+    }
+    if (boss && boss.x - boss.size / 2 < W + 10) {
+      const wob = boss.wobble > 0 ? Math.sin(boss.wobble * 40) * 0.12 : 0;
+      ctx.save();
+      ctx.translate(boss.x, boss.y);
+      ctx.rotate(wob);
+      drawImage('img/splunke/chupete.png', -boss.size / 2, -boss.size / 2, boss.size, boss.size);
+      ctx.restore();
+    }
+    for (const b of balls) drawBall(b);
+    if (gift) {
+      const p = gift.p;
+      const x = gift.x0 + (gift.x1 - gift.x0) * p;
+      const y = gift.y0 + (gift.y1 - gift.y0) * p - Math.sin(p * Math.PI) * 90;
+      drawGift(x, y, 1 + Math.sin(p * Math.PI) * 0.2);
+    }
+    drawDog();
+    // Mientras se juega, el regalo va en la patita
+    if (mode === 'play' || mode === 'ready' || (mode === 'goal' && !gift && !(goal && goal.happy))) drawGift(dog.x + 30, dog.y + 38, 0.75);
+  }
+  function frame(ts) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.033, Math.max(0, (ts - lastTs) / 1000)) * timeScale;
+    lastTs = ts;
+    if (canvas.width !== Math.round(canvas.getBoundingClientRect().width * (window.devicePixelRatio || 1))) resize();
+    update(dt);
+    draw();
+  }
+  function startLoop() {
+    if (raf) return;
+    lastTs = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function stopLoop() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+  }
+
+  // ---------- Empezar un pibble ----------
+  function beginStage(withIntro) {
+    const st = SPLUNKE_STAGES[stage];
+    lives = SPLUNKE_LIVES;
+    t = 0;
+    obstacles = [];
+    balls = [];
+    goal = null;
+    gift = null;
+    spawnIn = 1.4;
+    dog.vy = 0;
+    dog.inv = 0;
+    dog.spin = 0;
+    dog.y = 260;
+    boss = st.kind === 'boss' ? makeBoss() : null;
+    bubble.classList.add('hidden');
+    meterBar.style.width = '0%';
+    meter.classList.toggle('boss', st.kind === 'boss');
+    renderLives();
+    renderProgress();
+    hint.textContent = st.kind === 'boss' ? 'Toca para volar y esquiva las pelotas' : 'Toca para volar';
+    startLoop();
+    if (withIntro && st.kind === 'boss') {
+      mode = 'idle';
+      hint.classList.add('hidden');
+      openStory(SPLUNKE_BOSS_INTRO, '¡A esquivar!', () => getReady());
+      return;
+    }
+    getReady();
+  }
+  function getReady() {
+    mode = 'ready';
+    hint.classList.remove('hidden');
+  }
+
+  function flap() {
+    if (!story.classList.contains('hidden')) return;
+    if (mode === 'ready') {
+      mode = 'play';
+      hint.classList.add('hidden');
+    }
+    if (mode !== 'play') return;
+    dog.vy = FLAP;
+  }
+  stageEl.addEventListener('pointerdown', (e) => {
+    if (!screen.classList.contains('active')) return;
+    e.preventDefault();
+    flap();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!screen.classList.contains('active') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== ' ' && e.key !== 'ArrowUp' && e.key !== 'w' && e.key !== 'W') return;
+    if (!story.classList.contains('hidden')) return;
+    e.preventDefault();
+    if (!e.repeat) flap();
+  });
+
+  // ---------- Historia (al inicio y antes del perrito con chupete) ----------
+  function openStory(list, lastLabel, onDone) {
+    storyList = list;
+    storyIdx = 0;
+    storyLast = lastLabel;
+    storyDone = onDone;
+    renderStory();
+    story.classList.remove('hidden');
+    const s = session;
+    setTimeout(() => {
+      if (s === session && !story.classList.contains('hidden')) storyNext.focus({ preventScroll: true });
+    }, 600);
+  }
+  function renderStory() {
+    const item = storyList[storyIdx];
+    storyImg.src = item.img;
+    storyImg.classList.toggle('round', item.img.includes('chupete'));
+    storyText.textContent = item.text;
+    restartAnim(storyText, 'entering');
+    storyNext.textContent = storyIdx === storyList.length - 1 ? storyLast : 'Siguiente';
+    $('#sp-story-dots').innerHTML = storyList.map((_, i) => `<span class="${i < storyIdx ? 'won' : i === storyIdx ? 'current' : ''}"></span>`).join('');
+  }
+  function closeStory() {
+    story.classList.add('hidden');
+    storyNext.blur();
+    const cb = storyDone;
+    storyDone = null;
+    if (cb) cb();
+  }
+  storyNext.addEventListener('click', () => {
+    if (story.classList.contains('hidden')) return;
+    if (storyIdx < storyList.length - 1) {
+      storyIdx++;
+      renderStory();
+      return;
+    }
+    closeStory();
+  });
+
+  function isValidSave(s) {
+    return !!s && Number.isInteger(s.stage) && s.stage >= 0 && s.stage <= SPLUNKE_STAGES.length;
+  }
+
+  return {
+    start() {
+      session++;
+      stopLoop();
+      timeScale = 1;
+      story.classList.add('hidden');
+      bubble.classList.add('hidden');
+      requestAnimationFrame(resize);
+      resize();
+      let saved = LevelSave.get(SAVE_ID);
+      if (saved && !isValidSave(saved)) {
+        LevelSave.clear(SAVE_ID);
+        saved = null;
+      }
+      if (saved && saved.stage >= SPLUNKE_STAGES.length) {
+        // Ya le dio el regalo al último pibble: falta solo el final
+        mode = 'done';
+        levelComplete(SAVE_ID);
+        return;
+      }
+      stage = saved ? saved.stage : 0;
+      if (saved) {
+        beginStage(true);
+        return;
+      }
+      // Partida nueva: primero la historia de Super Splunke
+      beginStage(false);
+      mode = 'idle';
+      hint.classList.add('hidden');
+      openStory(SPLUNKE_STORY, '¡A volar!', () => getReady());
+    },
+    stop() {
+      session++;
+      stopLoop();
+      mode = 'idle';
+      bubble.classList.add('hidden');
+    },
+    // Modo de prueba: le entrega el regalo al pibble actual de una vez
+    skip() {
+      if (!story.classList.contains('hidden')) {
+        closeStory();
+        return;
+      }
+      if (mode !== 'ready' && mode !== 'play') return;
+      mode = 'play';
+      hint.classList.add('hidden');
+      obstacles = [];
+      balls = [];
+      if (boss) {
+        boss.leaving = true;
+        boss.gone = true;
+      }
+      goal = makeGoal(dog.x + 150);
+      deliver();
+    },
+    // Para las pruebas automáticas
+    _test: {
+      state: () => ({ mode, stage, lives, t, y: dog.y, vy: dog.vy, inv: dog.inv, x: dog.x, W, obstacles: obstacles.map((o) => ({ ...hitbox(o), kind: o.kind })), balls: balls.map((b) => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy })), goal: !!goal }),
+      flap,
+      setTimeScale: (n) => (timeScale = n),
+      // Pone un obstáculo justo encima del perrito
+      crash(kind = 'gato') {
+        obstacles = [];
+        const o = makeObstacle(kind, dog.x - 20);
+        o.base = o.y = kind === 'abeja' ? dog.y - o.h / 2 : o.y;
+        if (kind !== 'abeja') dog.y = GY - 60;
+        obstacles.push(o);
+      },
     },
   };
 })();
@@ -1905,8 +2799,10 @@ const Finale = (() => {
   petEl.tabIndex = 0;
 
   return {
-    show(cb) {
+    // title: lo que dice arriba (por defecto, el del final del Wordle)
+    show(cb, title) {
       session++;
+      $('.finale-title').textContent = title || FINALE_TITLE;
       done = false;
       love = 0;
       last = null;
@@ -1935,6 +2831,11 @@ function levelComplete(i) {
   LevelSave.clear(i);
   const first = Progress.complete(i);
   newlyUnlocked = first && i + 1 < LEVELS.length ? i + 1 : null;
+  if (LEVELS[i].ending) {
+    document.body.classList.remove('show-pibbles');
+    LEVELS[i].ending();
+    return;
+  }
   $('#done-title').textContent = LEVELS[i].doneTitle || `¡Nivel ${i + 1} completado!`;
   const sub = LEVELS[i].doneSub;
   $('#done-sub').textContent = (typeof sub === 'function' ? sub() : sub) || '';
@@ -1942,6 +2843,35 @@ function levelComplete(i) {
   showScreen('#screen-done');
   Confetti.rain(5000);
 }
+
+// =============================================
+//  FINAL — el arbolito con el perrito Flan, los pibbles y Super Splunke
+// =============================================
+const XmasEnd = (() => {
+  const scene = $('#xm-scene');
+  $('#xm-menu').addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    Confetti.stop();
+    newlyUnlocked = null;
+    Levels.show();
+  });
+  // Desde el mapa se puede volver a ver cuando ya completó todo
+  $('#lv-xmas').addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    XmasEnd.show();
+  });
+  return {
+    show() {
+      const p = Profile.get();
+      $('#xm-name').textContent = (p && p.name) || 'amor';
+      showScreen('#screen-xmas');
+      scene.classList.remove('play');
+      void scene.offsetWidth;
+      scene.classList.add('play');
+      Confetti.rain(9000);
+    },
+  };
+})();
 
 // Modo de prueba: salta la intro y va directo a crear el perfil
 $('#btn-skip-intro').addEventListener('click', (e) => {

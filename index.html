@@ -10,30 +10,6 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Flan (Pompompurin) dibujado en SVG; se usa en el carrito y en la historia -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="flan-sym" viewBox="0 0 120 110">
-      <ellipse cx="18" cy="62" rx="12" ry="24" fill="#a9692f" stroke="#6b3e1f" stroke-width="2.5" transform="rotate(14 18 62)" />
-      <ellipse cx="102" cy="62" rx="12" ry="24" fill="#a9692f" stroke="#6b3e1f" stroke-width="2.5" transform="rotate(-14 102 62)" />
-      <ellipse cx="60" cy="60" rx="42" ry="37" fill="#ffe08a" stroke="#8a5a2b" stroke-width="3" />
-      <ellipse cx="60" cy="25" rx="30" ry="9" fill="#6b3e1f" />
-      <rect x="57" y="10" width="6" height="8" rx="3" fill="#6b3e1f" />
-      <g class="flan-eyes">
-        <circle cx="45" cy="58" r="4.2" fill="#3a2414" /><circle cx="75" cy="58" r="4.2" fill="#3a2414" />
-        <circle cx="46.4" cy="56.6" r="1.3" fill="#ffffff" /><circle cx="76.4" cy="56.6" r="1.3" fill="#ffffff" />
-      </g>
-      <ellipse cx="35" cy="70" rx="7" ry="4" fill="#ff9aa2" opacity="0.6" />
-      <ellipse cx="85" cy="70" rx="7" ry="4" fill="#ff9aa2" opacity="0.6" />
-      <ellipse cx="60" cy="67" rx="5" ry="3.6" fill="#3a2414" />
-      <path d="M54 73q3 3 6 0q3 3 6 0" fill="none" stroke="#3a2414" stroke-width="2" stroke-linecap="round" />
-      <ellipse cx="38" cy="102" rx="12" ry="8" fill="#ffe08a" stroke="#8a5a2b" stroke-width="2.5" />
-      <!-- Manito lastimada con su venda -->
-      <ellipse cx="82" cy="102" rx="12" ry="8" fill="#ffe08a" stroke="#8a5a2b" stroke-width="2.5" />
-      <rect x="72" y="96" width="20" height="10" rx="4" fill="#ffffff" stroke="#9aa9b7" stroke-width="1.5" />
-      <path d="M78 96v10M86 96v10" stroke="#c9d6e2" stroke-width="1.5" />
-    </symbol>
-  </svg>
-
   <!-- Pibbles navideños subiendo por los costados -->
   <div id="hearts-bg" aria-hidden="true"></div>
 
@@ -131,6 +107,7 @@
       <svg id="level-path" class="level-path" aria-hidden="true"></svg>
       <img id="level-buddy" class="level-buddy" src="img/navidad/n2.png" alt="">
     </div>
+    <button id="lv-xmas" class="btn lv-xmas hidden">Ver la tarjeta de navidad</button>
     <div id="lv-toast" class="toast"></div>
   </section>
 
@@ -212,7 +189,8 @@
     <div id="em-bubble" class="em-bubble">
       <p id="em-say" class="em-say"></p>
       <div id="em-order" class="em-order"></div>
-      <button id="em-end-btn" class="btn em-end-btn hidden">¡Feliz navidad, Flan!</button>
+      <img id="em-flan-happy" class="em-flan-happy hidden" src="img/flan/flan-feliz.png" alt="" draggable="false">
+      <button id="em-end-btn" class="btn em-end-btn hidden">¡Feliz navidad, perrito Flan!</button>
     </div>
 
     <div id="em-stage" class="em-stage">
@@ -227,15 +205,15 @@
           </defs>
           <ellipse cx="165" cy="293" rx="150" ry="7" fill="rgba(23, 50, 77, 0.18)" />
           <!-- Letrero -->
-          <rect x="92" y="2" width="136" height="30" rx="5" fill="#fffaf0" stroke="#b8763a" stroke-width="4" />
-          <text x="160" y="23" text-anchor="middle" class="em-sign-text">Emolientes Flan</text>
+          <rect x="62" y="2" width="196" height="30" rx="5" fill="#fffaf0" stroke="#b8763a" stroke-width="4" />
+          <text x="160" y="23" text-anchor="middle" class="em-sign-text">Emolientes Perrito Flan</text>
           <path d="M120 32v6M200 32v6" stroke="#b8763a" stroke-width="4" />
           <!-- Postes y vidrio -->
           <rect x="43" y="70" width="234" height="106" fill="rgba(255, 255, 255, 0.35)" />
           <rect x="34" y="62" width="9" height="114" fill="#ffffff" stroke="#c9d6e2" stroke-width="2" />
           <rect x="277" y="62" width="9" height="114" fill="#ffffff" stroke="#c9d6e2" stroke-width="2" />
-          <!-- Flan detrás del mostrador -->
-          <use href="#flan-sym" x="96" y="66" width="120" height="110" />
+          <!-- El perrito Flan detrás del mostrador: lastimado mientras se juega, feliz al final -->
+          <image id="em-flan" class="em-flan" href="img/flan/flan-herido.png" x="98" y="70" width="104" height="104" />
           <!-- Olla de emoliente con vapor -->
           <g class="em-pot">
             <path class="em-steam" d="M222 118c-6-8 6-12 0-22" />
@@ -285,12 +263,89 @@
     <!-- La historia de Flan, al empezar una partida nueva -->
     <div id="em-story" class="w-intro em-story hidden">
       <div class="w-intro-card">
-        <svg class="em-story-flan" viewBox="0 0 120 110" aria-hidden="true"><use href="#flan-sym" /></svg>
+        <img class="em-story-flan" src="img/flan/flan-herido.png" alt="" draggable="false">
         <p id="em-story-text" class="w-intro-text em-story-text"></p>
         <div id="em-story-dots" class="w-progress"></div>
         <button id="em-story-next" class="btn">Siguiente</button>
       </div>
     </div>
+  </section>
+
+  <!-- PANTALLA 5s: Super Splunke reparte regalos (nivel 3) -->
+  <section id="screen-splunke" class="screen">
+    <button id="btn-back-splunke" class="btn-back" aria-label="Volver a los niveles">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      Niveles
+    </button>
+    <header class="w-header sp-header">
+      <h2 class="w-title sp-title">Super Splunke reparte regalos</h2>
+      <p id="sp-count" class="w-level">Pibble 1 de 3</p>
+      <div class="sp-status">
+        <div id="sp-progress" class="w-progress"></div>
+        <div id="sp-lives" class="sp-lives" role="img" aria-label="5 vidas"></div>
+      </div>
+    </header>
+
+    <div id="sp-stage" class="sp-stage" aria-label="Toca para que Super Splunke vuele">
+      <canvas id="sp-canvas"></canvas>
+      <div id="sp-meter" class="sp-meter"><div id="sp-meter-bar" class="sp-meter-bar"></div></div>
+      <div id="sp-hint" class="sp-hint hidden">Toca para volar</div>
+      <div id="sp-bubble" class="sp-bubble hidden"></div>
+    </div>
+
+    <!-- La historia de Super Splunke (y la del perrito con chupete) -->
+    <div id="sp-story" class="w-intro sp-story hidden">
+      <div class="w-intro-card">
+        <img id="sp-story-img" class="sp-story-img" src="img/splunke/splunke.png" alt="" draggable="false">
+        <p id="sp-story-text" class="w-intro-text em-story-text"></p>
+        <div id="sp-story-dots" class="w-progress"></div>
+        <button id="sp-story-next" class="btn">Siguiente</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA FINAL: el arbolito con todos celebrando la navidad -->
+  <section id="screen-xmas" class="screen">
+    <div id="xm-scene" class="xm-scene">
+      <svg class="xm-tree" viewBox="0 0 240 330" aria-hidden="true">
+        <rect x="104" y="282" width="32" height="34" rx="4" fill="#7a4a24" />
+        <path d="M120 40 L196 150 H160 L214 226 H170 L230 296 H10 L70 226 H26 L80 150 H44 Z" fill="#1f8a4c" stroke="#0f6b37" stroke-width="5" stroke-linejoin="round" />
+        <path d="M120 40 L160 98 Q120 112 84 96 Z" fill="#2fa560" />
+        <path d="M68 150 Q120 176 178 148" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round" />
+        <path d="M52 226 Q120 256 192 224" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round" />
+        <path d="M34 292 Q120 318 208 290" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round" />
+        <g class="xm-balls">
+          <circle cx="98" cy="122" r="8" fill="#ff4d5e" style="--d: 0s" />
+          <circle cx="146" cy="128" r="8" fill="#4ea8ff" style="--d: 0.4s" />
+          <circle cx="76" cy="194" r="9" fill="#ffd166" style="--d: 0.8s" />
+          <circle cx="122" cy="200" r="9" fill="#ffffff" style="--d: 1.2s" />
+          <circle cx="168" cy="190" r="9" fill="#ff4d5e" style="--d: 0.2s" />
+          <circle cx="58" cy="266" r="10" fill="#4ea8ff" style="--d: 0.6s" />
+          <circle cx="104" cy="272" r="10" fill="#ff4d5e" style="--d: 1s" />
+          <circle cx="150" cy="268" r="10" fill="#ffd166" style="--d: 1.4s" />
+          <circle cx="192" cy="262" r="10" fill="#ffffff" style="--d: 0.3s" />
+        </g>
+        <polygon class="xm-star" points="120,4 129,28 155,28 134,43 142,68 120,53 98,68 106,43 85,28 111,28" fill="#ffd166" stroke="#f2a20c" stroke-width="3" stroke-linejoin="round" />
+      </svg>
+      <!-- Regalos debajo del árbol -->
+      <svg class="xm-gifts" viewBox="0 0 200 60" aria-hidden="true">
+        <rect x="8" y="18" width="52" height="42" rx="4" fill="#c8102e" /><rect x="30" y="18" width="8" height="42" fill="#ffd166" /><rect x="8" y="32" width="52" height="8" fill="#ffd166" />
+        <rect x="74" y="8" width="56" height="52" rx="4" fill="#2b6cb0" /><rect x="98" y="8" width="8" height="52" fill="#ffffff" /><rect x="74" y="26" width="56" height="8" fill="#ffffff" />
+        <rect x="144" y="24" width="48" height="36" rx="4" fill="#2fa560" /><rect x="164" y="24" width="8" height="36" fill="#ff4d5e" /><rect x="144" y="36" width="48" height="8" fill="#ff4d5e" />
+      </svg>
+      <img class="xm-char xm-flan" src="img/flan/flan-feliz.png" alt="" draggable="false" style="--d: 0s">
+      <img class="xm-char xm-p xm-p1" src="img/navidad/n2.png" alt="" draggable="false" style="--d: 0.25s">
+      <img class="xm-char xm-p xm-p2" src="img/navidad/n4.png" alt="" draggable="false" style="--d: 0.5s">
+      <img class="xm-char xm-p xm-p3" src="img/navidad/n1.png" alt="" draggable="false" style="--d: 0.75s">
+      <img class="xm-char xm-splunke" src="img/splunke/splunke.png" alt="" draggable="false" style="--d: 0.15s">
+      <img class="xm-char xm-p xm-p4" src="img/navidad/n3.png" alt="" draggable="false" style="--d: 0.4s">
+      <img class="xm-char xm-p xm-p5" src="img/navidad/n6.png" alt="" draggable="false" style="--d: 0.65s">
+      <img class="xm-char xm-p xm-p6" src="img/navidad/n5.png" alt="" draggable="false" style="--d: 0.9s">
+    </div>
+    <h2 class="xm-title">¡Feliz Navidad, <span id="xm-name">amor</span>!</h2>
+    <p class="xm-sub">El perrito Flan, los pibbles y Super Splunke te desean una feliz navidad</p>
+    <p class="xm-love"><span class="xm-heart"></span>Te amo mucho<span class="xm-heart"></span></p>
+    <button id="xm-menu" class="btn">Volver al menú</button>
   </section>
 
   <!-- PANTALLA 6: Nivel completado -->
