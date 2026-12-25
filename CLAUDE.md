@@ -54,7 +54,7 @@ Regalo web de navidad del usuario (LuisMa4) para su enamorada. Nació como copia
 - localStorage con claves **`pibblenavidad-*`** (`-perfil`, `-progreso`, `-partida`), distintas a las del juego del aniversario para que no se pisen si los abre en el mismo navegador. `?reset` borra las tres.
 - `LevelSave` (por índice de nivel): **la partida en curso se guarda en cada cambio**. Wordle guarda `{word, history, row, typing}`. Se guarda **antes** de las animaciones. `levelComplete(i)` lo borra. En el mapa, un nivel con partida guardada dice **Continuar**.
 - Los módulos con `await` usan un contador **`session`**: `start()` y `stop()` lo incrementan y cada `await` lo revisa. Mantener este patrón en niveles nuevos.
-- `Confetti`: canvas con `rain(ms)`, `burst(x, y, n)` y `stop()`. `Snow`: canvas de copos con `start()`, `stop()` y `running()`. Los dos borran con `clearAll()` (transformación identidad): con el zoom del navegador por debajo de 100 % (`devicePixelRatio < 1`, común en laptops), `clearRect` con la escala puesta borraba solo una parte y las serpentinas se quedaban pegadas abajo y a un lado.
+- `Confetti`: canvas con `rain(ms, rate = 3)` (`rate`: piezas por cuadro; el final del arbolito usa `rain(6000, 0.8)` porque el usuario pidió menos serpentinas ahí), `burst(x, y, n)` y `stop()`. `Snow`: canvas de copos con `start()`, `stop()` y `running()`. Los dos borran con `clearAll()` (transformación identidad): con el zoom del navegador por debajo de 100 % (`devicePixelRatio < 1`, común en laptops), `clearRect` con la escala puesta borraba solo una parte y las serpentinas se quedaban pegadas abajo y a un lado.
 
 ### Agregar un nivel
 1. Crear `<section id="screen-x" class="screen">` con un `.btn-back`.

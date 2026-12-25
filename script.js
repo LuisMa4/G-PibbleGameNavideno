@@ -263,6 +263,8 @@ const Confetti = (() => {
   let particles = [];
   let running = false;
   let rainUntil = 0;
+  let rainRate = 3; // piezas por cuadro (puede ser fraccionario)
+  let rainAcc = 0;
 
   function resize() {
     canvas.width = window.innerWidth * devicePixelRatio;
@@ -337,7 +339,8 @@ const Confetti = (() => {
     if (canvas.width !== Math.floor(window.innerWidth * devicePixelRatio)) resize();
     clearAll();
     if (performance.now() < rainUntil) {
-      for (let i = 0; i < 3; i++) spawn({ streamerRatio: 0.35 });
+      rainAcc += rainRate;
+      for (; rainAcc >= 1; rainAcc--) spawn({ streamerRatio: 0.35 });
     }
     particles.forEach((p) => {
       p.vy += 0.06;
@@ -371,7 +374,9 @@ const Confetti = (() => {
       particles = [];
       clearAll();
     },
-    rain(ms) {
+    // rate: piezas por cuadro (3 por defecto; menos = lluvia más suave)
+    rain(ms, rate = 3) {
+      rainRate = rate;
       rainUntil = performance.now() + ms;
       start();
     },
@@ -3124,7 +3129,8 @@ const XmasEnd = (() => {
       scene.classList.remove('play');
       void scene.offsetWidth;
       scene.classList.add('play');
-      Confetti.rain(9000);
+      // Lluvia suave: el usuario pidió menos serpentinas en el final
+      Confetti.rain(6000, 0.8);
     },
   };
 })();
